@@ -1,0 +1,4 @@
+pyserial>=3.5
+cryptography>=42
+esptool>=4.8
+pyinstaller>=6.0

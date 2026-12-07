@@ -1,0 +1,34 @@
+# Never commit keys, firmware, or dumps (user-supplied local files only)
+prod.keys
+*.keys
+*.nca
+*.cnmt
+sw2_2301/
+2350/
+PC_SERVER/
+
+# ESP32 build outputs / bundled binaries (built locally, see app/firmware_bins/README.md)
+app/firmware_bins/*.bin
+firmware/build/
+sdkconfig
+sdkconfig.old
+
+# Python / PyInstaller
+__pycache__/
+*.pyc
+app/build/
+app/dist/
+*.exe
+
+# App settings (contains local paths)
+settings.json
+
+# Build / hardware logs (report via private Issue, never commit)
+*.log
+logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
