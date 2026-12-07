@@ -1,0 +1,135 @@
+# Automatic build: ESP32-S3 firmware (ESP-IDF v6.1.1) + Windows exe.
+#
+# Purpose: remove the manual "download zip -> overwrite -> activate
+# IDF venv -> copy bins -> build_windows.bat" loop. On every push,
+# GitHub builds the firmware, bundles the bins into the exe, and
+# publishes the exe as a downloadable artifact.
+#
+# Never add prod.keys, Switch firmware, dumps, or PC_SERVER to this
+# repo or to CI secrets: the build does not need them (see
+# .gitignore). Flashing the ESP32 and console tests still happen on
+# the local Windows PC.
+name: build
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+# A newer push supersedes an in-flight build of the same branch.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build firmware (ESP-IDF v6.1.1, esp32s3)
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd firmware
+          idf.py set-target esp32s3
+          idf.py build
+      - name: Collect firmware binaries
+        shell: bash
+        run: |
+          mkdir -p firmware_bins
+          cp firmware/build/bootloader/bootloader.bin firmware_bins/
+          cp firmware/build/partition_table/partition-table.bin firmware_bins/
+          cp firmware/build/nx2_esp32_radio.bin firmware_bins/
+          ls -l firmware_bins
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware_bins
+          path: firmware_bins/
+          if-no-files-found: error
+
+  windows-exe:
+    needs: firmware
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install app dependencies
+        run: python -m pip install -r app/requirements-app.txt Pillow
+      - name: Generate app icon (always, icon.ico is not in git)
+        shell: pwsh
+        run: |
+          python app/tools/make_icon.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item app/icon.ico, app/icon.png | Select-Object Name, Length
+          if ((Get-Item app/icon.ico).Length -lt 10000) { Write-Error "icon.ico too small"; exit 1 }
+      - name: Download firmware binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware_bins
+          path: app/firmware_bins
+      - name: Run host/app tests
+        shell: pwsh
+        run: |
+          $tests = Get-ChildItem host/tests/test_*.py, app/tests/test_*.py
+          foreach ($t in $tests) {
+            Write-Host "== $($t.FullName)"
+            python $t.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Build exe
+        shell: cmd
+        working-directory: app
+        run: build_windows.bat
+      - name: Verify exe icon embedded
+        shell: pwsh
+        run: |
+          python app/tools/verify_exe_icon.py app/dist/nx2-esp32-updater.exe app/icon.ico
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nx2-esp32-updater-exe
+          path: app/dist/nx2-esp32-updater.exe
+          if-no-files-found: error
+
+  # Post the result to a single private Issue so the build outcome
+  # can be read without opening the Actions tab (and so agents
+  # without Actions access can follow it). Logs themselves stay in
+  # Actions and expire; only the summary lands in the Issue.
+  report:
+    needs: [firmware, windows-exe]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const title = 'Build report (automated)';
+            const { owner, repo } = context.repo;
+            const issues = await github.paginate(
+              github.rest.issues.listForRepo,
+              { owner, repo, state: 'open', per_page: 100 });
+            let issue = issues.find(i => i.title === title && !i.pull_request);
+            if (!issue) {
+              const created = await github.rest.issues.create({
+                owner, repo, title,
+                body: 'Automated build results are posted here. ' +
+                      'Full logs stay in the Actions tab.' });
+              issue = created.data;
+            }
+            const runUrl = `${context.serverUrl}/${owner}/${repo}` +
+              `/actions/runs/${context.runId}`;
+            const body = [
+              `Build for ${context.sha.slice(0, 7)} on ${context.ref}:`,
+              `- firmware: ${{ needs.firmware.result }}`,
+              `- windows-exe: ${{ needs.windows-exe.result }}`,
+              `- run: ${runUrl}`,
+            ].join('\n');
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue.number, body });
