@@ -108,9 +108,10 @@ python app\tests\test_app_checks.py
   (changing the port re-locks it; flash once per session even if
   the board was already flashed). Status lines under the buttons
   show what is missing.
-- Language: Japanese UI when the Windows UI language is Japanese,
-  English otherwise. Switch anytime via the **言語 / Language**
-  menu; the choice is saved in `settings.json` (`language`).
+- Language: Japanese / Spanish / Simplified Chinese UI when the
+  Windows UI language matches, English otherwise. Switch anytime
+  via the Language menu (日本語 / English / Español / 中文（简体）);
+  the choice is saved in `settings.json` (`language`).
   Settings live in `%APPDATA%\nx2-esp32-updater\settings.json`
   (not next to the exe; survives exe moves/rebuilds and builds
   never delete it; a legacy next-to-exe / app-folder file is

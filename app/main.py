@@ -495,6 +495,10 @@ def enable_dpi_awareness() -> None:
 _FONT_CANDIDATES = {
     "ja": ("Yu Gothic UI", "Meiryo UI", "Meiryo", "Segoe UI"),
     "en": ("Segoe UI", "Yu Gothic UI", "Meiryo UI"),
+    "es": ("Segoe UI", "Yu Gothic UI", "Meiryo UI"),
+    # Microsoft YaHei UI is the Windows Simplified Chinese UI font.
+    "zh": ("Microsoft YaHei UI", "Microsoft YaHei", "SimSun",
+           "Segoe UI"),
 }
 _LOG_FONT_CANDIDATES = {
     # Japanese log lines need a Japanese-capable face (Consolas has
@@ -502,6 +506,9 @@ _LOG_FONT_CANDIDATES = {
     # readable at small sizes.  English logs use Consolas.
     "ja": ("Yu Gothic UI", "Meiryo UI", "Meiryo", "Consolas"),
     "en": ("Consolas", "Segoe UI"),
+    "es": ("Consolas", "Segoe UI"),
+    "zh": ("Microsoft YaHei UI", "Microsoft YaHei", "SimSun",
+           "Consolas"),
 }
 
 
@@ -751,7 +758,7 @@ class App(tk.Tk):
                 f"settings migrated {source} -> {SETTINGS_PATH}",
                 getattr(self, "debug", False))
         lang = data.get("language")
-        return lang if lang in ("ja", "en") else None
+        return lang if lang in ("ja", "en", "es", "zh") else None
 
     def _save_settings(self):
         if self._save_after_id is not None:
@@ -1002,6 +1009,12 @@ class App(tk.Tk):
         self._lang_menu.add_radiobutton(
             label="English", value="en", variable=self._lang_var,
             command=lambda: self._apply_language("en"))
+        self._lang_menu.add_radiobutton(
+            label="Español", value="es", variable=self._lang_var,
+            command=lambda: self._apply_language("es"))
+        self._lang_menu.add_radiobutton(
+            label="中文（简体）", value="zh", variable=self._lang_var,
+            command=lambda: self._apply_language("zh"))
         self._menubar.add_cascade(label=self.t("menu_language"),
                                   menu=self._lang_menu)
         self.config(menu=self._menubar)

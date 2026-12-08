@@ -50,24 +50,44 @@ def test_flash_invalidation():
 def test_detect_language_saved_wins():
     assert detect_language(saved="en", langid=0x0411) == "en"
     assert detect_language(saved="ja", langid=0x0409) == "ja"
+    assert detect_language(saved="es", langid=0x0409) == "es"
+    assert detect_language(saved="zh", langid=0x0409) == "zh"
 
 
 def test_detect_language_windows_langid():
     assert detect_language(langid=0x0411) == "ja"  # ja-JP
     assert detect_language(langid=0x0409) == "en"  # en-US
     assert detect_language(langid=0x0809) == "en"  # en-GB
+    assert detect_language(langid=0x0C0A) == "es"  # es-ES
+    assert detect_language(langid=0x080A) == "es"  # es-MX
+    assert detect_language(langid=0x0804) == "zh"  # zh-CN
+    assert detect_language(langid=0x0404) == "zh"  # zh-TW
 
 
 def test_detect_language_locale_fallback():
     assert detect_language(langid=None, locale_name="ja_JP") == "ja"
     assert detect_language(langid=None, locale_name="en_US") == "en"
     assert detect_language(langid=None, locale_name="") == "en"
+    assert detect_language(langid=None, locale_name="es_ES") == "es"
+    assert detect_language(langid=None, locale_name="zh_CN") == "zh"
 
 
 def test_string_tables_complete():
-    assert set(STRINGS["ja"]) == set(STRINGS["en"])
-    for key in STRINGS["ja"]:
-        assert STRINGS["ja"][key] and STRINGS["en"][key]
+    import string
+    langs = ("ja", "en", "es", "zh")
+    assert set(STRINGS) == set(langs)
+    for lang in langs:
+        assert set(STRINGS[lang]) == set(STRINGS["en"])
+        for key in STRINGS["en"]:
+            assert STRINGS[lang][key]
+            # Same format placeholders in every language.
+            fields = lambda t: sorted(
+                f for _, f, _, _ in string.Formatter().parse(t) if f)
+            assert fields(STRINGS[lang][key]) == \
+                fields(STRINGS["en"][key]), (lang, key)
+        # Clickable AIO name must appear verbatim in the note.
+        assert "AIO NX2 Local Updater v1.0.1" in \
+            STRINGS[lang]["note_pc_server"]
 
 
 def test_confirm_dialog_english():
@@ -146,7 +166,8 @@ def test_no_hardcoded_japanese_ui_strings():
         for line in (app_dir / name).read_text(
                 encoding="utf-8").splitlines():
             if re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", line):
-                assert "日本語" in line or line.strip().startswith("#"), \
+                assert ("日本語" in line or "中文" in line
+                        or line.strip().startswith("#")), \
                     f"{name}: {line}"
 
 
@@ -161,7 +182,7 @@ def test_startup_diagnostics_not_in_gui_log():
     assert 'self.t("icon_status"' not in src
     assert "self.log(self.port_note" not in src
     assert '"--debug" in sys.argv' in src
-    for lang in ("ja", "en"):
+    for lang in ("ja", "en", "es", "zh"):
         assert "lang_startup" not in STRINGS[lang]
         assert "icon_status" not in STRINGS[lang]
 
@@ -183,9 +204,22 @@ def test_write_debug_log_only_when_enabled(tmp_path=None):
             app_main.SETTINGS_PATH = orig
 
 
+def test_font_candidates_per_language():
+    from main import font_family_for, log_font_for
+    fams = ["Segoe UI", "Yu Gothic UI", "Microsoft YaHei UI",
+            "Consolas"]
+    assert font_family_for("ja", fams) == "Yu Gothic UI"
+    assert font_family_for("en", fams) == "Segoe UI"
+    assert font_family_for("es", fams) == "Segoe UI"
+    assert font_family_for("zh", fams) == "Microsoft YaHei UI"
+    assert log_font_for("zh", fams)[0] == "Microsoft YaHei UI"
+    assert log_font_for("es", fams)[0] == "Consolas"
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
             fn()
             print(f"ok {name}")
     print("all gating/i18n tests passed")
+
+

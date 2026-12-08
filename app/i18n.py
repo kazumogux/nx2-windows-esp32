@@ -1,7 +1,7 @@
-"""UI strings (ja/en) and system-language detection for the app.
+"""UI strings (ja/en/es/zh) and system-language detection.
 
-Startup language: saved setting if present, else Japanese when the
-Windows UI language is Japanese, English otherwise. The Language
+Startup language: saved setting if present, else the Windows UI
+language when it is Japanese/Spanish/Chinese, English otherwise. The Language
 menu can switch at runtime; the choice is persisted in settings.json.
 """
 
@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import locale
 import sys
+
+LANGUAGES = ("ja", "en", "es", "zh")
 
 STRINGS = {
     "ja": {
@@ -335,6 +337,330 @@ STRINGS = {
         "exfat_yes": "yes",
         "exfat_no": "no",
     },
+    "es": {
+        "title": "NX2 Local Updater Windows + ESP32-S3",
+        "subtitle": "Actualiza localmente Switch 2 desde un PC Windows + ESP32-S3 (23.0.1)",
+        "menu_language": "Idioma",
+        "step1": "1. Verificar firmware",
+        "step2": "2. Grabar ESP32",
+        "step3": "3. Iniciar envío",
+        "card_device": "Dispositivo",
+        "card_files": "Archivos / carpetas",
+        "card_actions": "Acciones",
+        "card_log": "Registro",
+        "card_guide": "Pasos en la Switch 2",
+        "port": "Puerto COM del ESP32",
+        "rescan": "Volver a buscar",
+        "prod_keys": "prod.keys (Switch 1)",
+        "nx1_fw": "Carpeta del volcado FW de Switch 1",
+        "nx2_fw_dir": "Carpeta 23.0.1 de Switch 2",
+        "pc_server_dir": "Carpeta PC_SERVER",
+        "browse": "Examinar…",
+        "note_pc_server": "[Importante] PC_SERVER no está incluido en esta aplicación. Consigue AIO NX2 Local Updater v1.0.1 y selecciona la carpeta PC_SERVER que contiene.\nTambién debes aportar tus propios prod.keys, volcado de Switch 1 y firmware de Switch 2 (ninguno está incluido).",
+        "nickname": "Apodo",
+        "carrier": "Juego portador",
+        "carrier_mk8d": "Mario Kart 8 Deluxe",
+        "carrier_odyssey": "Super Mario Odyssey",
+        "carrier_botw": "The Legend of Zelda: Breath of the Wild",
+        "carrier_minecraft": "Minecraft",
+        "carrier_civ7": "Civilization VII",
+        "carrier_custom": "Personalizado (manual)",
+        "carrier_tid": "title_id",
+        "carrier_app_version": "versión",
+        "carrier_display_version": "Versión visible",
+        "carrier_note_confirmed": "Preajuste conocido (valores config.ini de informes de éxito de NX2). MK8D usa la versión 0 / 3.0.4 probada en la ruta PC.",
+        "carrier_note_unconfirmed": "El title_id es conocido (fuente: {source}), pero la versión/versión visible no están confirmadas para NX2. Hay valores de ejemplo; edítalos manualmente si hace falta.",
+        "carrier_note_custom": "Introduce title_id / versión / versión visible manualmente (p. ej. 0x0100152000022000 / 0x40000 / 4.0.1).",
+        "carrier_invalid_title": "Configuración del portador no válida",
+        "carrier_invalid": "Comprueba la configuración del portador:\n{msg}",
+        "channel": "Canal",
+        "validate": "Verificar firmware",
+        "flash": "Grabar ESP32",
+        "start": "Iniciar envío",
+        "stop": "Detener",
+        "status_fw_ng": "● Sin verificar: verifica primero el firmware",
+        "status_fw_ok": "● Verificado: puedes grabar el ESP32",
+        "status_flash_ng": "● Sin grabar: graba el ESP32 antes del envío.\n(una vez por sesión, aunque ya esté grabado)",
+        "status_flash_ok": "● Grabación completa: listo para iniciar el envío",
+        "pick_prod_keys": "Seleccionar prod.keys",
+        "pick_folder": "Seleccionar carpeta",
+        "all_files": "Todos los archivos",
+        "delivering": "Enviando… {pct}%",
+        "delivering_rate": "Enviando… {pct}% ({mib} MiB, {rate} MiB/s, quedan ~{eta} min)",
+        "verifying_pct": "Verificando firmware… {pct}% ({done}/{total} archivos)",
+        "verifying_done": "Verificación completa 100%",
+        "verify_failed_label": "Verificación fallida",
+        "flashing": "Grabando ESP32…",
+        "flashing_pct": "Grabando ESP32… {pct}%",
+        "flash_done_label": "Grabación completa 100%",
+        "flash_failed_label": "Grabación fallida",
+        "deps_missing_title": "Faltan dependencias",
+        "deps_missing_log": "Faltan dependencias: {pkgs}",
+        "port_scan_failed": "Error al buscar puertos: {e} (comprueba pyserial)",
+        "uart_excluded": "(UART CH343 {names} excluido. Desconecta el cable UART durante los experimentos.)",
+        "preflight_failed_title": "Comprobación previa fallida",
+        "preflight_ng": "Comprobación previa fallida:\n{msg}",
+        "missing_input_title": "Falta información",
+        "validate_missing": "Selecciona la carpeta PC_SERVER y la carpeta 23.0.1.",
+        "validate_ok": "Verificación correcta: la carpeta de firmware es válida.",
+        "validate_ng": "Verificación fallida:\n{msg}",
+        "validate_failed_title": "Verificación del firmware fallida",
+        "validate_failed_body": "La verificación falló.\n\n{msg}",
+        "port_not_selected_title": "Sin puerto seleccionado",
+        "port_not_selected": "No hay ningún puerto COM del ESP32-S3 seleccionado.",
+        "flash_bins_missing_title": "Faltan binarios de firmware",
+        "flash_bins_missing": "Faltan estos archivos en app/firmware_bins/:\n{missing}\n\nCopia las salidas de firmware/build/ (bootloader/bootloader.bin, partition_table/partition-table.bin, nx2_esp32_radio.bin). Consulta firmware_bins/README.md.",
+        "flash_confirm_title": "Confirmar grabación",
+        "flash_confirm": "Grabar firmware en el ESP32-S3 en {port}.\n¿Está desconectado el cable UART?",
+        "flash_done": "Grabación completa. Pulsa RST para arranque normal.",
+        "flash_done_title": "Grabación completa",
+        "flash_done_dialog": "La grabación del ESP32 terminó.\n\nSe intentó un reinicio automático, pero para estar seguro pulsa el botón RST (EN) de la placa para arranque normal y espera unos segundos antes de iniciar el envío.\n(Justo después de grabar, la placa puede seguir en modo descarga y HELLO puede agotar el tiempo.)",
+        "flash_auto_reset": "Intento de reinicio automático: {result}",
+        "hello_failed_title": "El ESP32 no responde",
+        "hello_failed_rst": "El ESP32 no respondió a HELLO (reintentos agotados).\n\nPulsa el botón RST (EN) de la placa para arranque normal, espera unos segundos e inicia el envío de nuevo. Mantén desconectado el cable del lado UART.",
+        "flash_failed": "Grabación fallida (código de salida {rc}). Mantén BOOT, pulsa RST para entrar en modo descarga y reintenta.",
+        "esptool_start_failed": "No se pudo iniciar esptool: {e} (comprueba pip install esptool)",
+        "esptool_not_bundled": "esptool no está incluido: {e}. Se requiere recompilar (app/build_windows.bat).",
+        "esptool_error": "Error de esptool: {e}",
+        "start_missing": "Selecciona el puerto, prod.keys, volcado de Switch 1, carpeta 23.0.1 y carpeta PC_SERVER.",
+        "checking": "Comprobando firmware…",
+        "precheck_log": "Comprobación previa al envío (solo validación de carpeta; no se envió nada al ESP32/Switch 2)…",
+        "precheck_ng": "Comprobación previa fallida:\n{msg}",
+        "precheck_failed_label": "Comprobación fallida (envío no iniciado)",
+        "precheck_failed_title": "Comprobación de firmware fallida",
+        "precheck_failed_body": "El envío no puede empezar porque la comprobación falló.\n\nMotivo: {reason}\n\nNo se envió nada al ESP32/Switch 2.",
+        "start_confirm_title": "Confirmar inicio del envío",
+        "cancelled_log": "Envío cancelado. No se envió nada al ESP32/Switch 2.",
+        "cancelled_label": "Cancelado.",
+        "preparing": "Preparando envío…",
+        "waiting_join": "Esperando: selecciona \"{nickname}\" en la Switch 2 y únete.",
+        "guide_steps": (
+            "1. En esta aplicación, pulsa \"Iniciar envío\" y haz clic en Aceptar en el diálogo de confirmación\n"
+            "2. En el menú HOME de Switch 2, selecciona el icono de \"{carrier}\" y pulsa el botón + (no inicies el juego)\n"
+            "3. Elige \"Actualización de software\" -> \"Igualar versión con usuarios cercanos\"\n"
+            "4. Selecciona el grupo \"{nickname}\" y únete\n"
+            "5. Cuando aparezca el aviso de actualización, apruébalo en la Switch 2\n"
+            "6. Durante la transferencia, no desconectes USB ni la alimentación (mantén la Switch 2 sin conexión)"
+        ),
+        "guide_status_idle": "Pulsa Iniciar envío y aquí se mostrarán los pasos de la Switch 2.",
+        "guide_status_waiting": "● Esperando — únete al grupo desde la Switch 2 con los pasos siguientes.",
+        "guide_status_joined": "● La Switch 2 se unió al grupo — aprueba el aviso de actualización en la consola.",
+        "guide_status_transferring": "● Transfiriendo — no desconectes USB ni la alimentación.",
+        "guide_status_done": "● Envío completo — comprueba la pantalla de la Switch 2.",
+        "guide_status_stopped": "● Detenido.",
+        "stats_failed": "Error de estadísticas: {e}",
+        "delivery_error": "Error de envío:\n{msg}",
+        "delivery_done": "Envío completo. Comprueba la pantalla de la Switch 2.",
+        "stopped": "Detenido.",
+        "stop_requested": "Detención solicitada…",
+        "confirm_body": (
+            "Resultados de la comprobación del firmware de Switch 2\n"
+            "- Carpeta: {fw_dir}\n"
+            "- Archivos: {file_count} (metas {meta_count})\n"
+            "- Tamaño total: {total_mib:.1f} MiB\n"
+            "- Versión SystemUpdate: 0x{ver:08x}\n"
+            "- Modo de envío: {mode_line}\n"
+            "- exFAT: {exfat}\n"
+            "- Verificación SHA-256: correcta (archivos coinciden)\n"
+            "- Tiempo estimado de transferencia: {eta}\n"
+            "- Puerto COM: {port}\n"
+            "- Apodo: {nickname}\n"
+            "- Canal: {channel}\n"
+            "- Portador: {carrier} (title_id {carrier_tid} / versión {carrier_app_version} / {carrier_display_version})\n\n"
+            "- Mantén la Switch 2 sin conexión\n"
+            "- No desconectes el cable USB durante la transferencia\n"
+            "- Aprueba la actualización en la propia Switch 2\n\n"
+            "[Después de empezar, en la Switch 2]\n"
+            "1. En esta aplicación, pulsa \"Iniciar envío\" y haz clic en Aceptar en este diálogo\n"
+            "2. En el menú HOME de Switch 2, selecciona el icono de \"{carrier}\" y pulsa el botón + (no inicies el juego)\n"
+            "3. Elige \"Actualización de software\" -> \"Igualar versión con usuarios cercanos\"\n"
+            "4. Selecciona el grupo \"{nickname}\" y únete\n"
+            "5. Cuando aparezca el aviso de actualización, apruébalo en la Switch 2\n"
+            "6. Durante la transferencia, no desconectes USB ni la alimentación\n\n"
+            "¿Iniciar el envío?\n"
+            "(Cancelar no envía nada al ESP32/Switch 2.)"
+        ),
+        "confirm_mode_firmware": "Actualización de firmware (23.0.1 completo)",
+        "eta_range": "{lo:.0f}-{hi:.0f} min",
+        "port_detected": "ESP32-S3 detectado (USB nativo): {device}",
+        "port_multiple": "Se encontraron varios ESP32-S3. Selecciona el puerto: {names}",
+        "port_not_found": "ESP32-S3 no encontrado. Conecta el cable al conector USB-C de USB nativo (lado BOOT/IO0), desconecta el cable UART y vuelve a buscar.",
+        "port_uart_only": " (UART CH343 {names} detectado, pero ese lado no se puede usar.)",
+        "deps_missing_frozen": "Faltan bibliotecas necesarias: {pkgs}\n\nNo se encontró una biblioteca que debería estar incluida en el exe. Recompila el exe (app/build_windows.bat).",
+        "deps_missing_dev": "Faltan bibliotecas necesarias: {pkgs}\n\nInstálalas en el Python que ejecuta esta aplicación. Ejecuta en PowerShell y reinicia:\n\n    \"{exe}\" -m pip install {pkgs_space}\n\nInstalarlas en otro Python no ayudará.",
+        "pc_server_not_found": "Carpeta PC_SERVER no encontrada: {path}\nSelecciona la carpeta PC_SERVER dentro del paquete AIO.",
+        "pc_server_incomplete": "La carpeta PC_SERVER está incompleta.\nCarpeta seleccionada: {path}\nArchivos que faltan: {missing}\n\nSelecciona la propia carpeta PC_SERVER, no la carpeta AIO (p. ej. ...\\AIO_nx2-local-updater_1.0.1\\PC_SERVER).",
+        "pc_server_nested_hint": "\n\nEsta carpeta parece correcta: {path}",
+        "pc_module_failed": "No se pudo cargar el módulo PC_SERVER {name}.py ({e}).\nComprueba la selección de la carpeta PC_SERVER (la propia carpeta PC_SERVER, no la carpeta AIO, p. ej. ...\\AIO_nx2-local-updater_1.0.1\\PC_SERVER).",
+        "module_not_found": "Módulo no encontrado: {e}\nInstala las dependencias y reinicia:\n    \"{exe}\" -m pip install pyserial cryptography",
+        "file_not_found": "Archivo no encontrado: {path}\nComprueba la ruta seleccionada.",
+        "access_denied": "No se puede acceder: {path}\nComprueba que el archivo no esté abierto en otro sitio y se pueda leer.",
+        "esptool_run": "Ejecutando esptool: {args}",
+        "exfat_yes": "sí",
+        "exfat_no": "no",
+    },
+    "zh": {
+        "title": "NX2 Local Updater Windows + ESP32-S3",
+        "subtitle": "通过 Windows 电脑 + ESP32-S3 本地更新 Switch 2（23.0.1）",
+        "menu_language": "语言",
+        "step1": "1. 验证固件",
+        "step2": "2. 写入 ESP32",
+        "step3": "3. 开始发送",
+        "card_device": "设备",
+        "card_files": "文件 / 文件夹",
+        "card_actions": "执行",
+        "card_log": "日志",
+        "card_guide": "Switch 2 上的操作步骤",
+        "port": "ESP32 COM 端口",
+        "rescan": "重新扫描",
+        "prod_keys": "prod.keys（Switch 1）",
+        "nx1_fw": "Switch 1 FW 转储文件夹",
+        "nx2_fw_dir": "Switch 2 23.0.1 文件夹",
+        "pc_server_dir": "PC_SERVER 文件夹",
+        "browse": "浏览…",
+        "note_pc_server": "【重要】本应用不包含 PC_SERVER。请获取 AIO NX2 Local Updater v1.0.1，并选择其中的 PC_SERVER 文件夹。\nprod.keys、Switch 1 转储和 Switch 2 固件也需要自行准备（均未捆绑）。",
+        "nickname": "昵称",
+        "carrier": "载体游戏",
+        "carrier_mk8d": "马力欧卡丁车8 豪华版",
+        "carrier_odyssey": "超级马力欧 奥德赛",
+        "carrier_botw": "塞尔达传说 旷野之息",
+        "carrier_minecraft": "Minecraft",
+        "carrier_civ7": "Civilization VII",
+        "carrier_custom": "自定义（手动输入）",
+        "carrier_tid": "title_id",
+        "carrier_app_version": "version",
+        "carrier_display_version": "显示版本",
+        "carrier_note_confirmed": "已知预设（NX2 成功报告中的 config.ini 值）。马车8使用 PC 路线已验证的 version 0 / 3.0.4。",
+        "carrier_note_unconfirmed": "title_id 已知（来源：{source}），但 version/显示版本在 NX2 中未确认。已填入示例值，如有需要请手动修改。",
+        "carrier_note_custom": "请手动输入 title_id / version / 显示版本（例如 0x0100152000022000 / 0x40000 / 4.0.1）。",
+        "carrier_invalid_title": "载体设置无效",
+        "carrier_invalid": "请检查载体设置：\n{msg}",
+        "channel": "频道",
+        "validate": "验证固件",
+        "flash": "写入 ESP32",
+        "start": "开始发送",
+        "stop": "停止",
+        "status_fw_ng": "● 未验证：请先验证固件",
+        "status_fw_ok": "● 验证通过：可以写入 ESP32",
+        "status_flash_ng": "● 未写入：发送前请写入 ESP32。\n（每个会话需要一次，即使已写入）",
+        "status_flash_ok": "● 写入完成：可以开始发送",
+        "pick_prod_keys": "选择 prod.keys",
+        "pick_folder": "选择文件夹",
+        "all_files": "所有文件",
+        "delivering": "发送中… {pct}%",
+        "delivering_rate": "发送中… {pct}%（{mib} MiB，{rate} MiB/s，剩余约 {eta} 分钟）",
+        "verifying_pct": "验证固件中… {pct}%（{done}/{total} 个文件）",
+        "verifying_done": "验证完成 100%",
+        "verify_failed_label": "验证失败",
+        "flashing": "写入 ESP32 中…",
+        "flashing_pct": "写入 ESP32 中… {pct}%",
+        "flash_done_label": "写入完成 100%",
+        "flash_failed_label": "写入失败",
+        "deps_missing_title": "缺少依赖库",
+        "deps_missing_log": "缺少依赖库：{pkgs}",
+        "port_scan_failed": "端口扫描失败：{e}（请检查 pyserial）",
+        "uart_excluded": "（已排除 UART 侧 CH343 {names}。实验期间请拔下 UART 线缆。）",
+        "preflight_failed_title": "预检查失败",
+        "preflight_ng": "预检查失败：\n{msg}",
+        "missing_input_title": "未输入",
+        "validate_missing": "请选择 PC_SERVER 文件夹和 23.0.1 文件夹。",
+        "validate_ok": "验证通过：固件文件夹有效。",
+        "validate_ng": "验证失败：\n{msg}",
+        "validate_failed_title": "固件验证失败",
+        "validate_failed_body": "验证失败。\n\n{msg}",
+        "port_not_selected_title": "未选择端口",
+        "port_not_selected": "未选择 ESP32-S3 的 COM 端口。",
+        "flash_bins_missing_title": "缺少固件文件",
+        "flash_bins_missing": "app/firmware_bins/ 中缺少以下文件：\n{missing}\n\n请复制 firmware/build/ 的输出（bootloader/bootloader.bin、partition_table/partition-table.bin、nx2_esp32_radio.bin）。详见 firmware_bins/README.md。",
+        "flash_confirm_title": "写入确认",
+        "flash_confirm": "将固件写入 {port} 上的 ESP32-S3。\nUART 线缆已拔下吗？",
+        "flash_done": "写入完成。请按 RST 正常启动。",
+        "flash_done_title": "写入完成",
+        "flash_done_dialog": "ESP32 写入已完成。\n\n已尝试自动复位，但为确保正常，请按开发板上的 RST（EN）按钮正常启动，等待几秒后再开始发送。\n（刚写入后可能仍处于下载模式，HELLO 可能超时。）",
+        "flash_auto_reset": "自动复位尝试：{result}",
+        "hello_failed_title": "ESP32 无响应",
+        "hello_failed_rst": "ESP32 未响应 HELLO（已重试）。\n\n请按开发板上的 RST（EN）按钮正常启动，等待几秒后再次开始发送。UART 侧线缆保持拔下。",
+        "flash_failed": "写入失败（退出代码 {rc}）。请按住 BOOT 并按 RST 进入下载模式后重试。",
+        "esptool_start_failed": "无法启动 esptool：{e}（请检查 pip install esptool）",
+        "esptool_not_bundled": "esptool 未捆绑：{e}。需要重新构建（app/build_windows.bat）。",
+        "esptool_error": "esptool 错误：{e}",
+        "start_missing": "请选择端口、prod.keys、Switch 1 转储、23.0.1 文件夹和 PC_SERVER 文件夹。",
+        "checking": "检查固件中…",
+        "precheck_log": "发送前检查中（仅验证文件夹，未向 ESP32/Switch 2 发送任何内容）…",
+        "precheck_ng": "发送前检查失败：\n{msg}",
+        "precheck_failed_label": "检查失败（未开始发送）",
+        "precheck_failed_title": "固件检查失败",
+        "precheck_failed_body": "检查失败，无法开始发送。\n\n原因：{reason}\n\n未向 ESP32/Switch 2 发送任何内容。",
+        "start_confirm_title": "确认开始发送",
+        "cancelled_log": "已取消发送。未向 ESP32/Switch 2 发送任何内容。",
+        "cancelled_label": "已取消。",
+        "preparing": "准备发送中…",
+        "waiting_join": "等待中：请在 Switch 2 上选择“{nickname}”并加入。",
+        "guide_steps": (
+            "1. 在本应用中点击“开始发送”，并在确认对话框中点击确定\n"
+            "2. 在 Switch 2 的 HOME 菜单中选择“{carrier}”图标并按 + 按钮（不要启动游戏）\n"
+            "3. 选择“软件更新”→“与附近的人统一版本”\n"
+            "4. 选择群组“{nickname}”并加入\n"
+            "5. 出现更新确认后，在 Switch 2 本机上批准\n"
+            "6. 传输期间不要断开 USB 线缆和电源（Switch 2 不要联网）"
+        ),
+        "guide_status_idle": "点击开始发送后，这里会显示 Switch 2 上的操作步骤。",
+        "guide_status_waiting": "● 等待发送 — 请按下方步骤从 Switch 2 加入群组。",
+        "guide_status_joined": "● Switch 2 已加入群组 — 出现更新确认后请在本机批准。",
+        "guide_status_transferring": "● 传输中 — 请勿断开 USB 线缆和电源。",
+        "guide_status_done": "● 发送完成 — 请确认 Switch 2 屏幕。",
+        "guide_status_stopped": "● 已停止。",
+        "stats_failed": "获取统计失败：{e}",
+        "delivery_error": "发送错误：\n{msg}",
+        "delivery_done": "发送完成。请确认 Switch 2 屏幕。",
+        "stopped": "已停止。",
+        "stop_requested": "已接受停止请求…",
+        "confirm_body": (
+            "Switch 2 固件检查结果\n"
+            "・文件夹：{fw_dir}\n"
+            "・文件数：{file_count}（meta {meta_count}）\n"
+            "・总大小：{total_mib:.1f} MiB\n"
+            "・SystemUpdate 版本：0x{ver:08x}\n"
+            "・发送模式：{mode_line}\n"
+            "・exFAT：{exfat}\n"
+            "・SHA-256 验证：通过（发送文件一致）\n"
+            "・预计传输时间：{eta}\n"
+            "・COM 端口：{port}\n"
+            "・昵称：{nickname}\n"
+            "・频道：{channel}\n"
+            "・载体：{carrier}（title_id {carrier_tid} / version {carrier_app_version} / {carrier_display_version}）\n\n"
+            "・Switch 2 不要联网\n"
+            "・传输期间不要拔下 USB 线缆\n"
+            "・更新批准在 Switch 2 本机上进行\n\n"
+            "【开始后 Switch 2 上的操作】\n"
+            "1. 在本应用中点击“开始发送”，并在本确认对话框中点击确定\n"
+            "2. 在 Switch 2 的 HOME 菜单中选择“{carrier}”图标并按 + 按钮（不要启动游戏）\n"
+            "3. 选择“软件更新”→“与附近的人统一版本”\n"
+            "4. 选择群组“{nickname}”并加入\n"
+            "5. 出现更新确认后，在 Switch 2 本机上批准\n"
+            "6. 传输期间不要断开 USB 线缆和电源\n\n"
+            "开始发送吗？\n"
+            "（取消时不会向 ESP32/Switch 2 发送任何内容）"
+        ),
+        "confirm_mode_firmware": "固件更新（23.0.1 全部）",
+        "eta_range": "{lo:.0f}～{hi:.0f} 分钟",
+        "port_detected": "已检测到 ESP32-S3（原生 USB）：{device}",
+        "port_multiple": "找到多个 ESP32-S3。请选择要使用的端口：{names}",
+        "port_not_found": "未找到 ESP32-S3。请将线缆插入原生 USB 侧的 USB-C 接口（BOOT/IO0 侧），拔下 UART 线缆后重新扫描。",
+        "port_uart_only": "（已检测到 UART 侧 CH343 {names}，但该侧无法使用）",
+        "deps_missing_frozen": "缺少所需库：{pkgs}\n\n未找到本应捆绑在 exe 中的库。请重新构建 exe（app/build_windows.bat）。",
+        "deps_missing_dev": "缺少所需库：{pkgs}\n\n请安装到运行本应用的 Python 中。在 PowerShell 中执行后重启：\n\n    \"{exe}\" -m pip install {pkgs_space}\n\n安装到其他 Python 不会生效。",
+        "pc_server_not_found": "未找到 PC_SERVER 文件夹：{path}\n请选择 AIO 包内的 PC_SERVER 文件夹。",
+        "pc_server_incomplete": "PC_SERVER 文件夹内容不完整。\n所选文件夹：{path}\n缺少文件：{missing}\n\n请选择 PC_SERVER 文件夹本身，而不是 AIO 文件夹（例如 ...\\AIO_nx2-local-updater_1.0.1\\PC_SERVER）。",
+        "pc_server_nested_hint": "\n\n这个文件夹看起来是对的：{path}",
+        "pc_module_failed": "无法加载 PC_SERVER 模块 {name}.py（{e}）。\n请确认 PC_SERVER 文件夹选择正确（PC_SERVER 文件夹本身，而不是 AIO 文件夹，例如 ...\\AIO_nx2-local-updater_1.0.1\\PC_SERVER）。",
+        "module_not_found": "未找到模块：{e}\n请安装依赖后重启：\n    \"{exe}\" -m pip install pyserial cryptography",
+        "file_not_found": "未找到文件：{path}\n请确认所选路径正确。",
+        "access_denied": "无法访问：{path}\n请确认文件未被其他应用打开且可读取。",
+        "esptool_run": "运行 esptool：{args}",
+        "exfat_yes": "有",
+        "exfat_no": "无",
+    },
 }
 
 
@@ -358,7 +684,7 @@ def _windows_ui_langid():
 def system_language_info(langid=None, locale_name=None):
     """(description, detected) for the OS language, ignoring saved.
 
-    detected is "ja" for a Japanese system, else "en".  The
+    detected is "ja"/"es"/"zh" for those systems, else "en".  The
     description is for the --debug log line (e.g. "ja-JP LANGID
     0x0411"), so a wrong-language start can be diagnosed from the
     log alone.
@@ -369,7 +695,9 @@ def system_language_info(langid=None, locale_name=None):
         # overridden by the host's Windows UI language.
         langid = _windows_ui_langid()
     if langid is not None:
-        detected = "ja" if (langid & 0x3FF) == 0x11 else "en"
+        primary = langid & 0x3FF
+        detected = {0x11: "ja", 0x0A: "es", 0x04: "zh"}.get(
+            primary, "en")
         return f"Windows LANGID 0x{langid:04x} -> {detected}", detected
     if locale_name is None:
         try:
@@ -377,16 +705,23 @@ def system_language_info(langid=None, locale_name=None):
         except Exception:
             locale_name = ""
     name = (locale_name or "").lower()
-    detected = "ja" if name.startswith(("ja", "japanese")) else "en"
+    if name.startswith(("ja", "japanese")):
+        detected = "ja"
+    elif name.startswith(("es", "spanish")):
+        detected = "es"
+    elif name.startswith(("zh", "chinese")):
+        detected = "zh"
+    else:
+        detected = "en"
     return f"locale {locale_name or '(none)'} -> {detected}", detected
 
 
 def detect_language(saved=None, langid=None, locale_name=None) -> str:
-    """Saved choice wins; else ja for Japanese system, else en.
+    """Saved choice wins; else system ja/es/zh, else en.
 
     langid/locale_name are injectable for tests. Primary language
-    id 0x11 is Japanese (e.g. 0x0411 ja-JP).
+    ids: 0x11 Japanese, 0x0A Spanish, 0x04 Chinese.
     """
-    if saved in ("ja", "en"):
+    if saved in ("ja", "en", "es", "zh"):
         return saved
     return system_language_info(langid, locale_name)[1]

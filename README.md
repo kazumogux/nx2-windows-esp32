@@ -49,8 +49,9 @@ A Switch 1 console itself is **not** needed at runtime, but its
 5. Wait ~30 minutes. Keep the Switch 2 offline; do not unplug USB
    or power during transfer. The console reboots into 23.0.1.
 
-The GUI starts in Japanese on Japanese Windows, English otherwise,
-and can be switched from the Language menu.
+The GUI starts in Japanese, Spanish, or Simplified Chinese when the
+Windows UI language matches (English otherwise), and can be switched
+from the Language menu.
 
 ## Settings (`settings.json`)
 
