@@ -235,6 +235,9 @@ def main(argv: list[str] | None = None) -> int:
             )
         LOG.info("running; Ctrl+C to stop")
         while True:
+            # delivery_complete is final completion only; nim
+            # transfer completion enters a finalize wait that
+            # keeps the group alive (see LdnHost).
             if host.delivery_complete.is_set():
                 LOG.info("delivery complete; stopping")
                 break

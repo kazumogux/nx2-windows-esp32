@@ -57,9 +57,13 @@ def test_phase_detection():
     assert detect_delivery_phase(
         "nim delivery complete: 100% (nim Exit) -- 配信完了",
         "transferring") == "done"
+    assert detect_delivery_phase(
+        "nim transfer complete: 100% (nim Exit) -- waiting",
+        "transferring") == "finalizing"
 
 def test_i18n_keys_complete():
-    assert set(STRINGS["ja"]) == set(STRINGS["en"])
+    for lang in ("en", "es", "zh"):
+        assert set(STRINGS["ja"]) == set(STRINGS[lang])
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):

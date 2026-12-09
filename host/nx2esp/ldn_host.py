@@ -38,6 +38,18 @@ from .virtual_socket import SocketShim
 
 LOG = logging.getLogger("ldn_host")
 
+# After nim reports 100% (Exit/disconnect) the console still has
+# to finalize the update inside the LDN group: in the confirmed
+# success run it then sent LCS 0x1a (transfer done) and rebooted.
+# Tearing the group down at nim Exit instead gave 2211-0517
+# ("group was deleted") + freeze + rollback in an external run
+# whose transfer itself was byte-complete. So keep AP/LCS alive
+# after nim completion until LCS 0x1a/leave/disconnect, or this
+# generous timeout if the console never signals (e.g. it rebooted
+# without the relay noticing). 180 s is far longer than the
+# finalize signalling observed, and only delays auto-stop.
+FINALIZE_TIMEOUT_S = 180.0
+
 
 def summarize_catalog(catalog) -> dict:
     """Counts/sizes only; no firmware content is read or logged."""
@@ -533,6 +545,7 @@ class LdnHost:
         carrier_ver: str = "3.0.4",
         carrier_app_version: int = 0,
         carrier_size: int = 0,
+        finalize_timeout_s: float = FINALIZE_TIMEOUT_S,
     ) -> None:
         self.modules = modules
         self.client = client
@@ -545,11 +558,16 @@ class LdnHost:
         self.backend: Esp32RadioBackend | None = None
         self.session_token = random.randint(1, 0xFFFFFFFF)
         self._stop = threading.Event()
-        # Set when a delivery transfer completes (nim Exit at
-        # >=99% of the client total, or LCS leave/0x1a after
-        # >=99%); the app/CLI watch this to auto-stop cleanly
-        # instead of idling until the operator presses stop.
+        # transfer_complete: nim reached >=99-100% and exited;
+        # the group must stay alive while the console finalizes.
+        # delivery_complete: final completion (LCS 0x1a/leave/
+        # disconnect after transfer, or finalize timeout); the
+        # app/CLI watch this to auto-stop cleanly instead of
+        # idling until the operator presses stop.
+        self.transfer_complete = threading.Event()
         self.delivery_complete = threading.Event()
+        self.finalize_timeout_s = finalize_timeout_s
+        self._finalize_timer: threading.Timer | None = None
         self._delivery_pct = 0
 
     def _advertise_data(self, accept_join: bool, members: int, state: int):
@@ -704,9 +722,12 @@ class LdnHost:
                          msg_id)
 
     def _on_lcs_client_left(self) -> None:
-        # LCS leave / transfer-done (0x1a) after >=99% also means
-        # completion (the Switch reboots into the new firmware).
-        if self._delivery_pct >= 99:
+        # LCS leave / transfer-done (0x1a) / LCS disconnect after
+        # >=99% means the console finished finalizing (it then
+        # reboots into the new firmware). This is the normal final
+        # completion, whether it arrives after nim Exit or first.
+        # Ignore the callback fired by our own stop() teardown.
+        if self._delivery_pct >= 99 and not self._stop.is_set():
             self._mark_delivery_complete("LCS leave/transfer-done")
         if self.backend is not None:
             try:
@@ -715,9 +736,42 @@ class LdnHost:
             except Exception:
                 pass  # stopping anyway after completion
 
+    def _mark_transfer_complete(self, why: str) -> None:
+        """nim is done; wait for the console to finalize.
+
+        Do NOT set delivery_complete here: the app/CLI auto-stop
+        on it, and stopping kills the LDN group the console is
+        still using to finalize (2211-0517 in the external run).
+        """
+        if (self.transfer_complete.is_set()
+                or self.delivery_complete.is_set()):
+            return
+        self._delivery_pct = 100
+        self.transfer_complete.set()
+        LOG.info("nim transfer complete: 100%% (%s) -- waiting "
+                 "for the console to finalize; keeping the group "
+                 "alive, do not stop yet (timeout %.0fs)",
+                 why, self.finalize_timeout_s)
+        timer = threading.Timer(self.finalize_timeout_s,
+                                self._finalize_timed_out)
+        timer.daemon = True
+        self._finalize_timer = timer
+        timer.start()
+
+    def _finalize_timed_out(self) -> None:
+        if self._stop.is_set():
+            return  # operator stopped; not a completion
+        self._mark_delivery_complete(
+            "finalize wait timeout %.0fs (no LCS "
+            "transfer-done/leave received)"
+            % self.finalize_timeout_s)
+
     def _mark_delivery_complete(self, why: str) -> None:
         if self.delivery_complete.is_set():
             return
+        if self._finalize_timer is not None:
+            self._finalize_timer.cancel()
+            self._finalize_timer = None
         self._delivery_pct = 100
         LOG.info("nim delivery complete: 100%% (%s) -- "
                  "配信完了、自動停止します", why)
@@ -835,7 +889,7 @@ class LdnHost:
                     # Final 100% line so GUI/log land on 100 even
                     # if the last progress tick was 99%.
                     ps._log_progress(ps.total)
-                    self._mark_delivery_complete(
+                    self._mark_transfer_complete(
                         "nim Exit at %d%% of client total %d"
                         % (ps.pct(), ps.total))
                     return
@@ -844,12 +898,17 @@ class LdnHost:
                     "delivery phase: nim session aborted after %.1fs "
                     "(disconnect?)", time.monotonic() - t0)
                 if not dry_run and ps.is_complete:
-                    self._mark_delivery_complete(
+                    self._mark_transfer_complete(
                         "nim disconnect at %d%% of client total %d"
                         % (ps.pct(), ps.total))
                     return
 
     def stop(self) -> None:
+        # Manual stop works immediately, including during the
+        # finalize wait; it is not a delivery completion.
+        if self._finalize_timer is not None:
+            self._finalize_timer.cancel()
+            self._finalize_timer = None
         self._stop.set()
         if self.backend is not None:
             self.backend.stop()

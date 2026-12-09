@@ -1,4 +1,8 @@
-"""Delivery completion: client total_size denominator + Exit.
+"""Delivery completion: client total_size denominator + Exit,
+plus the finalize wait after nim completion (2026-12-10:
+external run reached nim 100%/clean Exit, app auto-stopped and
+tore down the group in the same second before any LCS 0x1a,
+console showed 2211-0517, froze, stayed on old FW).
 
 Regression for 2026-12-07 success: catalog 808,927,232 B vs
 client UpdateProgress total_size 725,916,672 B -> bar stopped at
@@ -8,9 +12,10 @@ Run: python host/tests/test_completion.py
 import os
 import struct
 import sys
+import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from nx2esp.ldn_host import ProgressSocket  # noqa: E402
+from nx2esp.ldn_host import LdnHost, ProgressSocket  # noqa: E402
 
 HDR = struct.Struct("<IBBHq")
 MAGIC = 0x7152444C
@@ -82,6 +87,45 @@ def test_bad_magic_disables_parsing_not_delivery():
     ps.sendall(b"x" * 10)
     assert ps.sent == 10
     ps.close()
+
+
+def _host(timeout=60.0):
+    return LdnHost(None, None, finalize_timeout_s=timeout)
+
+
+def test_nim_exit_alone_is_not_final_completion():
+    host = _host()
+    host._mark_transfer_complete("nim Exit at 100%")
+    assert host.transfer_complete.is_set()
+    assert not host.delivery_complete.is_set()
+    # LCS 0x1a/leave after nim Exit is the final completion.
+    host._on_lcs_client_left()
+    assert host.delivery_complete.is_set()
+
+
+def test_lcs_done_first_still_completes():
+    host = _host()
+    host._delivery_pct = 99
+    host._on_lcs_client_left()
+    assert host.delivery_complete.is_set()
+    assert not host.transfer_complete.is_set()
+
+
+def test_finalize_timeout_completes():
+    host = _host(timeout=0.05)
+    host._mark_transfer_complete("nim Exit at 100%")
+    assert host.delivery_complete.wait(2.0)
+
+
+def test_manual_stop_during_finalize_is_not_completion():
+    host = _host(timeout=0.05)
+    host._mark_transfer_complete("nim Exit at 100%")
+    host.stop()
+    time.sleep(0.15)
+    assert not host.delivery_complete.is_set()
+    # Teardown callback after our own stop must not complete.
+    host._on_lcs_client_left()
+    assert not host.delivery_complete.is_set()
 
 
 if __name__ == "__main__":

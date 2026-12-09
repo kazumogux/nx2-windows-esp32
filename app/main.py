@@ -494,9 +494,13 @@ def format_mib(sent_bytes: int) -> str:
 
 
 def detect_delivery_phase(line: str, current: str) -> str:
-    """Advance waiting -> joined -> transferring -> done."""
+    """Advance waiting -> joined -> transferring -> finalizing
+    -> done. Transfer complete is not done: the console still
+    has to finalize inside the group."""
     if "nim delivery complete" in line:
         return "done"
+    if "nim transfer complete" in line:
+        return "finalizing"
     if "nim delivery progress:" in line:
         return "transferring"
     if current == "waiting" and any(m in line
@@ -1356,7 +1360,8 @@ class App(tk.Tk):
         self.guide_status.config(
             text=self.t("guide_status_" + phase),
             foreground=self._colors[
-                "ok" if phase in ("joined", "transferring", "done")
+                "ok" if phase in ("joined", "transferring", "finalizing",
+                              "done")
                 else "ng" if phase == "waiting" else "text"])
 
     def _set_delivery_phase(self, phase):
@@ -1531,6 +1536,11 @@ class App(tk.Tk):
                 line = self.log_queue.get_nowait()
                 self._set_delivery_phase(detect_delivery_phase(
                     line, self._delivery_phase))
+                if "nim transfer complete" in line:
+                    # 100% transferred, console finalizing in
+                    # the group: show waiting, do not finish.
+                    self._set_progress(
+                        100, self.t("delivery_finalizing"))
                 if "nim delivery complete" in line:
                     self._delivery_completed = True
                     self._set_progress(
@@ -1977,9 +1987,10 @@ class App(tk.Tk):
         self._busy = False
         self.btn_stop.config(state="disabled")
         self._refresh_gating()
+        # 100% alone is not done (manual stop during the
+        # finalize wait must read as stopped, not complete).
         if (getattr(self, "_delivery_completed", False)
-                or self._delivery_phase == "done"
-                or self.progress["value"] >= 100):
+                or self._delivery_phase == "done"):
             self._set_progress(100, self.t("delivery_done"))
             self._set_delivery_phase("done")
         else:

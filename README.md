@@ -60,7 +60,9 @@ A Switch 1 console itself is **not** needed at runtime, but its
    **Match Version with Local Users** -> join the group (`PCUpdater`)
    -> approve the update on the console.
 5. Wait ~30 minutes. Keep the Switch 2 offline; do not unplug USB
-   or power during transfer. The console reboots into 23.0.1.
+   or power during transfer. Even after the transfer reaches 100%,
+   wait until the app reports delivery complete and the console
+   reboots into 23.0.1 — do not stop the app at 100%.
 
 The GUI starts in Japanese, Spanish, or Simplified Chinese when the
 Windows UI language matches (English otherwise), and can be switched
@@ -181,7 +183,9 @@ Switch 1本体も不要です（ただし自分のprod.keysとSwitch 1ダンプ�
   各自用意してアプリで指定してください。
 - 手順：ファームウェア検証→ESP32へ書き込み→配信開始→Switch 2で
   キャリアソフトのアイコンに＋ボタン→ソフトの更新→近くの人と
-  バージョンをそろえる→グループ参加→本体で承認。
+  バージョンをそろえる→グループ参加→本体で承認。転送が100%に
+  なっても、アプリが配信完了を表示して本体が再起動するまで
+  止めずに待ってください。
 - 無保証・自己責任です。exFAT有効化済み本体はVariation 12構成
   の可能性があり、Variation 11ダンプでは2211-0516で失敗します
   （実例あり、下記）。本体はオフラインのままにしてください。
@@ -295,8 +299,10 @@ su `prod.keys` y su volcado de firmware.
    **Igualar versión con usuarios cercanos** -> únete al grupo
    (`PCUpdater`) -> aprueba la actualización en la consola.
 5. Espera ~30 minutos. Mantén la Switch 2 sin conexión; no desconectes
-   el USB ni la alimentación durante la transferencia. La consola se
-   reinicia en 23.0.1.
+   el USB ni la alimentación durante la transferencia. Aunque la
+   transferencia llegue al 100%, espera hasta que la aplicación
+   indique que el envío está completo y la consola se reinicie en
+   23.0.1; no detengas la aplicación al llegar al 100%.
 
 La interfaz se inicia en japonés, español o chino simplificado cuando
 el idioma de la interfaz de Windows coincide (en inglés en caso
@@ -454,7 +460,8 @@ ESP-IDF v6.1.x, copia los tres archivos `.bin` en
    （不要启动游戏）-> **软件更新** -> **与附近的用户匹配版本**
    -> 加入群组（`PCUpdater`）-> 在主机上批准更新。
 5. 等待约 30 分钟。保持 Switch 2 离线；传输期间不要拔掉 USB
-   或断电。主机将重启进入 23.0.1。
+   或断电。即使传输达到 100%，也要等到应用显示发送完成、主机
+   重启进入 23.0.1 为止，不要在 100% 时停止应用。
 
 当 Windows 界面语言匹配时，GUI 会以日语、西班牙语或简体中文
 启动（否则为英语），也可以从语言菜单切换。
