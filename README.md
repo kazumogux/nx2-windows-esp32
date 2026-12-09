@@ -27,8 +27,11 @@ handles the LDN radio part; the Windows app does the rest.
 You must supply all of the following yourself — **none are bundled**:
 
 - A Windows PC
-- An ESP32-S3 board with **native USB** (tested: Freenove ESP32-S3
-  MCN16R8, 16MB flash / 8MB PSRAM). Use the native-USB socket, not UART.
+- An ESP32-S3 board with **native USB and 16MB flash** (e.g. N16R8;
+  tested: Freenove ESP32-S3 MCN16R8, 16MB flash / 8MB PSRAM).
+  Use the native-USB socket, not UART. An 8MB-flash board was
+  reported not to work (single user report, 2026-12-09) —
+  use a 16MB-flash board.
 - Your own Switch 1 `prod.keys`
 - Your own Switch 1 firmware dump (17.0.0-23.5.0)
 - Your own Switch 2 23.0.1 firmware folder
@@ -154,6 +157,10 @@ Switch 1本体も不要です（ただし自分のprod.keysとSwitch 1ダンプ�
 必要です）。
 
 - 転送は**約30分**かかります。遅いですが完走します。
+- ESP32-S3は**native USB付き・16MB flash**（例：N16R8、検証済み：
+  Freenove ESP32-S3 MCN16R8）のボードが必要です。8MB flashの
+  ボードは動作しなかったとの報告があります（2026-12-09、
+  ユーザー1件の報告）。16MB flashのボードを使ってください。
 - **exFAT有効化機能はありません。**
 
 > **exFAT／microSD Expressについて：** このツール自体ではexFAT
@@ -242,9 +249,11 @@ encarga de la parte de radio LDN; la aplicación de Windows hace el resto.
 Debes aportar todo lo siguiente por tu cuenta; **nada viene incluido**:
 
 - Un PC con Windows
-- Una placa ESP32-S3 con **USB nativo** (probada: Freenove ESP32-S3
-  MCN16R8, 16 MB de flash / 8 MB de PSRAM). Usa el puerto USB nativo,
-  no el UART.
+- Una placa ESP32-S3 con **USB nativo y 16 MB de flash** (p. ej.
+  N16R8; probada: Freenove ESP32-S3 MCN16R8, 16 MB de flash /
+  8 MB de PSRAM). Usa el puerto USB nativo, no el UART. Se ha
+  reportado que una placa de 8 MB de flash no funcionó (un solo
+  reporte de usuario, 2026-12-09): usa una placa de 16 MB.
 - El ejecutable (exe) de esta aplicación (en la Release)
 - Tu propio `prod.keys` de Switch 1
 - Tu propio volcado (dump) de firmware de Switch 1 (17.0.0-23.5.0)
@@ -398,9 +407,11 @@ ESP-IDF v6.1.x, copia los tres archivos `.bin` en
 以下全部需要你自行准备，**均不包含在内**：
 
 - 一台 Windows 电脑
-- 一块带**原生 USB** 的 ESP32-S3 开发板（已测试：Freenove
-  ESP32-S3 MCN16R8，16MB flash / 8MB PSRAM）。请使用原生 USB
-  接口，不要使用 UART 接口。
+- 一块带**原生 USB 和 16MB flash** 的 ESP32-S3 开发板（例如
+  N16R8；已测试：Freenove ESP32-S3 MCN16R8，16MB flash /
+  8MB PSRAM）。请使用原生 USB 接口，不要使用 UART 接口。
+  据报告 8MB flash 的开发板无法工作（2026-12-09 的单个用户
+  报告）——请使用 16MB flash 的开发板。
 - 本应用的 exe（在 Release 中）
 - 你自己的 Switch 1 `prod.keys`
 - 你自己的 Switch 1 固件转储（17.0.0-23.5.0）
