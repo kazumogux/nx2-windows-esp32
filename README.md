@@ -13,6 +13,14 @@ handles the LDN radio part; the Windows app does the rest.
 > **Honest expectations:** transfer takes **about 30 minutes**
 > (~0.37 MiB/s measured). It is slow, but it completes. There is
 > **no exFAT activation feature** in this app.
+>
+> **About exFAT / microSD Express:** This tool does **not** activate
+> exFAT (microSD Express support) by itself. Even when delivery
+> includes the exFAT package (`has_exfat=1`), activation is not
+> guaranteed — verified: a console updated 22.5.0 -> 23.0.1 with
+> `has_exfat=1` still had exFAT unactivated afterwards. After
+> reaching FW 23.0.1, exFAT can be activated via kaiHEN (through
+> Civ7) using the `nx2-exfat-installer` from the AIO package.
 
 ## Requirements
 
@@ -147,6 +155,14 @@ Switch 1本体も不要です（ただし自分のprod.keysとSwitch 1ダンプ�
 
 - 転送は**約30分**かかります。遅いですが完走します。
 - **exFAT有効化機能はありません。**
+
+> **exFAT／microSD Expressについて：** このツール自体ではexFAT
+> （microSD Express対応）は有効化されません。exFATパッケージを
+> 含む配信（`has_exfat=1`）でも有効化は保証されません
+> （実例：22.5.0→23.0.1を`has_exfat=1`で更新した本体も、更新後は
+> exFAT未有効化のままでした）。FW 23.0.1到達後は、kaiHEN
+> （Civ7経由）でAIOパッケージの`nx2-exfat-installer`を使って
+> 有効化できます。
 - prod.keys・Switch 1ダンプ・Switch 2ファームウェア・AIO NX2
   Local Updater v1.0.1の`PC_SERVER`フォルダは同梱されません。
   各自用意してアプリで指定してください。
@@ -212,6 +228,14 @@ encarga de la parte de radio LDN; la aplicación de Windows hace el resto.
 > **Expectativas honestas:** la transferencia tarda **unos 30 minutos**
 > (~0,37 MiB/s medidos). Es lenta, pero se completa. Esta aplicación
 > **no tiene función de activación de exFAT**.
+>
+> **Sobre exFAT / microSD Express:** esta herramienta **no** activa
+> exFAT (compatibilidad con microSD Express) por sí sola. Aunque la
+> entrega incluya el paquete exFAT (`has_exfat=1`), la activación no
+> está garantizada: verificado en una consola actualizada de 22.5.0 a
+> 23.0.1 con `has_exfat=1`, que siguió con exFAT sin activar. Tras
+> llegar al FW 23.0.1, exFAT puede activarse mediante kaiHEN (a
+> través de Civ7) con el `nx2-exfat-installer` del paquete AIO.
 
 ### Requisitos
 
@@ -361,6 +385,13 @@ ESP-IDF v6.1.x, copia los tres archivos `.bin` en
 
 > **如实说明：** 传输大约需要 **30 分钟**（实测约 0.37 MiB/s）。
 > 虽然慢，但可以完成。本应用**没有 exFAT 激活功能**。
+>
+> **关于 exFAT / microSD Express：** 本工具本身**不会**激活 exFAT
+> （microSD Express 支持）。即使分发中包含 exFAT 包
+> （`has_exfat=1`），也不能保证激活——已验证：一台以
+> `has_exfat=1` 从 22.5.0 更新到 23.0.1 的主机，更新后 exFAT
+> 仍未激活。到达 FW 23.0.1 后，可通过 kaiHEN（经 Civ7）使用
+> AIO 包中的 `nx2-exfat-installer` 来激活 exFAT。
 
 ### 要求
 
