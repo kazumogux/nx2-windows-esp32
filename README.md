@@ -80,6 +80,12 @@ from the Language menu.
 - A legacy `settings.json` next to the exe / in the app folder is
   migrated to the AppData location automatically on first start.
 - To reset: close the app, delete the file above, and start again.
+- **Delivery log:** each delivery writes a log file named by its
+  start datetime, `delivery-YYYYMMDD-HHMMSS.log`, in the same
+  folder as `settings.json`
+  (`%APPDATA%\nx2-esp32-updater\`). It contains the same lines
+  as the GUI log (no key material). If something fails, send
+  that file when asking for help.
 
 ## Warnings
 
@@ -189,6 +195,11 @@ Switch 1本体も不要です（ただし自分のprod.keysとSwitch 1ダンプ�
   旧形式（exeの隣／appフォルダ）のファイルは初回起動時に
   自動で移行されます。リセットしたい場合は、アプリを閉じて
   このファイルを削除してから起動してください。
+- **配信ログ**：配信のたびに、開始日時を名前とするログファイル
+  `delivery-YYYYMMDD-HHMMSS.log` が、settings.jsonと同じ
+  フォルダ（`%APPDATA%\nx2-esp32-updater\`）に作成されます。
+  内容はGUIログと同じ行で、鍵データは含まれません。
+  失敗したときは、このファイルを送って相談してください。
 
 ### トラブルシューティング
 
@@ -307,6 +318,12 @@ contrario), y se puede cambiar desde el menú de idioma.
   primer inicio.
 - Para restablecer: cierra la aplicación, borra el archivo anterior y
   vuelve a iniciar.
+- **Registro de entrega:** cada entrega escribe un archivo de
+  registro con la fecha y hora de inicio,
+  `delivery-YYYYMMDD-HHMMSS.log`, en la misma carpeta que
+  `settings.json` (`%APPDATA%\nx2-esp32-updater\`). Contiene
+  las mismas líneas que el registro de la interfaz (sin material
+  de claves). Si algo falla, envía ese archivo al pedir ayuda.
 
 ### Advertencias
 
@@ -456,6 +473,11 @@ ESP-IDF v6.1.x, copia los tres archivos `.bin` en
 - 位于 exe 旁边 / 应用文件夹中的旧版 `settings.json` 会在首次
   启动时自动迁移到 AppData 位置。
 - 重置方法：关闭应用，删除上述文件，然后重新启动。
+- **分发日志：** 每次分发都会在与 `settings.json` 相同的
+  文件夹（`%APPDATA%\nx2-esp32-updater\`）中写入一个以
+  开始日期时间命名的日志文件
+  `delivery-YYYYMMDD-HHMMSS.log`。内容与 GUI 日志相同
+  （不含密钥材料）。如果失败，寻求帮助时请发送该文件。
 
 ### 警告
 

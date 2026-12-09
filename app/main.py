@@ -16,6 +16,7 @@ Safety rules carried over from the CLI:
 from __future__ import annotations
 
 import ctypes
+import datetime
 import importlib
 import json
 import logging
@@ -180,6 +181,79 @@ def write_debug_log(msg: str, enabled: bool = False) -> None:
             f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
     except Exception:
         pass
+
+
+def delivery_log_filename(now=None) -> str:
+    """Per-delivery log name, stamped with the start datetime."""
+    now = datetime.datetime.now() if now is None else now
+    return now.strftime("delivery-%Y%m%d-%H%M%S.log")
+
+
+class DeliveryLogFile:
+    """Thread-safe append/flush sink for one delivery session.
+
+    Created when the user confirms delivery start, in the same
+    folder as settings.json (%APPDATA%\\nx2-esp32-updater\\ on
+    Windows), named by start datetime so each run keeps its own
+    file for troubleshooting (e.g. sending the log to ask about
+    a 2211-0516 meta-missing error).  It only ever receives the
+    same lines the GUI log pane shows -- prod.keys contents are
+    never logged anywhere, so no key material can land here.
+    Every write flushes, so the file is usable even if the app
+    is killed mid-transfer.  Write failures are swallowed: a
+    log problem must never break a delivery.
+    """
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self._lock = threading.Lock()
+        self._fh = self.path.open("a", encoding="utf-8")
+
+    def write(self, line: str) -> None:
+        with self._lock:
+            if self._fh is None:
+                return
+            try:
+                self._fh.write(line.rstrip("\n") + "\n")
+                self._fh.flush()
+            except Exception:
+                pass
+
+    def close(self) -> None:
+        with self._lock:
+            if self._fh is not None:
+                try:
+                    self._fh.close()
+                except Exception:
+                    pass
+                self._fh = None
+
+
+def create_delivery_log(base_dir=None, now=None) -> DeliveryLogFile:
+    """Create a fresh delivery-YYYYMMDD-HHMMSS.log in base_dir.
+
+    base_dir defaults to the settings.json folder.  Uses O_EXCL
+    so a same-second second run gets a -2/-3 suffix instead of
+    appending to (or clobbering) the previous run's log.
+    """
+    base = SETTINGS_PATH.parent if base_dir is None \
+        else Path(base_dir)
+    base.mkdir(parents=True, exist_ok=True)
+    name = delivery_log_filename(now)
+    stem, suffix = name[:-4], name[-4:]
+    for i in range(1, 100):
+        candidate = base / (name if i == 1
+                            else f"{stem}-{i}{suffix}")
+        try:
+            fd = os.open(candidate,
+                         os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            continue
+        os.close(fd)
+        return DeliveryLogFile(candidate)
+    raise OSError(f"cannot create delivery log in {base}")
+
+
 PROGRESS_RE = re.compile(
     r"nim delivery progress: (\d+)% \((\d+)/(\d+) bytes, "
     r"([\d.]+) MiB/s, ETA (\d+)s\)")
@@ -575,13 +649,17 @@ class WorkflowState:
 
 
 class QueueLogHandler(logging.Handler):
-    def __init__(self, q: queue.Queue):
+    def __init__(self, q: queue.Queue, on_line=None):
         super().__init__()
         self.q = q
+        self.on_line = on_line
 
     def emit(self, record):
         try:
-            self.q.put(self.format(record))
+            line = self.format(record)
+            if self.on_line is not None:
+                self.on_line(line)
+            self.q.put(line)
         except Exception:
             pass
 
@@ -615,8 +693,11 @@ class App(tk.Tk):
         self._delivery_mode = None
         self._save_after_id = None
         self._suppress_autosave = 0
+        self._delivery_log = None
+        self._delivery_log_lock = threading.Lock()
 
-        handler = QueueLogHandler(self.log_queue)
+        handler = QueueLogHandler(
+            self.log_queue, on_line=self._write_delivery_log)
         handler.setFormatter(logging.Formatter(
             "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
             datefmt="%H:%M:%S"))
@@ -789,6 +870,7 @@ class App(tk.Tk):
 
     def _on_close(self):
         self._save_settings()
+        self._close_delivery_log()
         self.destroy()
 
     # ---------- style / language / gating ----------
@@ -1369,8 +1451,40 @@ class App(tk.Tk):
             self.vars[key].set(path)
             self._save_settings()
 
+    def _write_delivery_log(self, line: str):
+        with self._delivery_log_lock:
+            log_file = self._delivery_log
+        if log_file is not None:
+            log_file.write(line)
+
     def log(self, msg: str):
+        # Tee to the per-delivery log file (when a delivery is
+        # running) at enqueue time, so lines are on disk even
+        # if the UI drain has not run yet / the app dies.
+        self._write_delivery_log(msg)
         self.log_queue.put(msg)
+
+    def _start_delivery_log(self):
+        """Create delivery-YYYYMMDD-HHMMSS.log; never blocks.
+
+        A failure only logs a warning -- delivery proceeds
+        without a file rather than not at all.
+        """
+        self._close_delivery_log()
+        try:
+            log_file = create_delivery_log()
+        except Exception as e:
+            self.log(self.t("delivery_log_failed", e=e))
+            return
+        with self._delivery_log_lock:
+            self._delivery_log = log_file
+        self.log(self.t("delivery_log_file", path=log_file.path))
+
+    def _close_delivery_log(self):
+        with self._delivery_log_lock:
+            log_file, self._delivery_log = self._delivery_log, None
+        if log_file is not None:
+            log_file.close()
 
     # ---------- progress bar (verify / flash / delivery) ----------
     def _set_progress(self, pct, text):
@@ -1780,6 +1894,8 @@ class App(tk.Tk):
         self._delivery_mode = normalize_mode(values.get("mode"))
         self._delivery_completed = False
         self._set_delivery_phase("waiting")
+        # Per-delivery log file, stamped with this start time.
+        self._start_delivery_log()
         self.log(format_guide_steps(
             self.t("carrier_" + self._delivery_carrier),
             self._delivery_nickname, self.lang,
@@ -1869,6 +1985,12 @@ class App(tk.Tk):
         else:
             self.progress_label.config(text=self.t("stopped"))
             self._set_delivery_phase("stopped")
+        with self._delivery_log_lock:
+            log_file = self._delivery_log
+        if log_file is not None:
+            self.log(self.t("delivery_log_saved",
+                            path=log_file.path))
+            self._close_delivery_log()
 
     def on_stop(self):
         self.stop_event.set()

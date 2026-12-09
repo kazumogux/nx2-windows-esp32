@@ -127,6 +127,9 @@ STRINGS = {
         "stats_failed": "統計取得失敗: {e}",
         "delivery_error": "配信エラー:\n{msg}",
         "delivery_done": "配信完了。Switch 2側の表示を確認してください。",
+        "delivery_log_file": "配信ログファイル: {path}",
+        "delivery_log_saved": "配信ログを保存しました: {path}（困ったときはこのファイルを送ってください）",
+        "delivery_log_failed": "配信ログファイルを作成できませんでした（配信は続行します）: {e}",
         "stopped": "停止しました。",
         "stop_requested": "停止要求を受け付けました…",
         "confirm_body": (
@@ -289,6 +292,9 @@ STRINGS = {
         "stats_failed": "Stats failed: {e}",
         "delivery_error": "Delivery error:\n{msg}",
         "delivery_done": "Delivery complete. Check the Switch 2 screen.",
+        "delivery_log_file": "Delivery log file: {path}",
+        "delivery_log_saved": "Delivery log saved: {path} (send this file if you need help)",
+        "delivery_log_failed": "Could not create the delivery log file (delivery continues): {e}",
         "stopped": "Stopped.",
         "stop_requested": "Stop requested…",
         "confirm_body": (
@@ -451,6 +457,9 @@ STRINGS = {
         "stats_failed": "Error de estadísticas: {e}",
         "delivery_error": "Error de envío:\n{msg}",
         "delivery_done": "Envío completo. Comprueba la pantalla de la Switch 2.",
+        "delivery_log_file": "Archivo de registro del envío: {path}",
+        "delivery_log_saved": "Registro del envío guardado: {path} (envía este archivo si necesitas ayuda)",
+        "delivery_log_failed": "No se pudo crear el archivo de registro (el envío continúa): {e}",
         "stopped": "Detenido.",
         "stop_requested": "Detención solicitada…",
         "confirm_body": (
@@ -613,6 +622,9 @@ STRINGS = {
         "stats_failed": "获取统计失败：{e}",
         "delivery_error": "发送错误：\n{msg}",
         "delivery_done": "发送完成。请确认 Switch 2 屏幕。",
+        "delivery_log_file": "发送日志文件：{path}",
+        "delivery_log_saved": "发送日志已保存：{path}（需要帮助时请发送此文件）",
+        "delivery_log_failed": "无法创建发送日志文件（发送继续）：{e}",
         "stopped": "已停止。",
         "stop_requested": "已接受停止请求…",
         "confirm_body": (
