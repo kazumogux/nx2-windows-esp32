@@ -22,7 +22,7 @@ from collections.abc import Callable
 from types import ModuleType
 
 from . import proto
-from .esp32_client import Esp32Client
+from .esp32_client import Esp32Client, Esp32Error
 
 LOG = logging.getLogger("radio_backend")
 
@@ -148,8 +148,13 @@ class Esp32RadioBackend:
                 self.client.eth_tx(frame)
             except Exception:
                 pass
-        self.client.stop_advertisement()
-        self.client.ap_stop()
+        for name, fn in (("stop_advertisement",
+                          self.client.stop_advertisement),
+                         ("ap_stop", self.client.ap_stop)):
+            try:
+                fn()
+            except Exception as exc:
+                LOG.warning("%s failed during stop: %s", name, exc)
         self._started = False
 
     # -- advertisement ----------------------------------------------------------
@@ -204,9 +209,22 @@ class Esp32RadioBackend:
             self.ap_mac, action_body, self._next_seq_id()
         )
         # The ESP32 repeats this frame every 100 ms autonomously;
-        # we only push a new one on state changes.
-        self.client.set_advertisement(
-            frame, interval_ms=self._adv_interval_ms)
+        # we only push a new one on state changes. A timeout here
+        # (ESP32 busy/unresponsive, e.g. right after a station
+        # leaves) must not crash the event/delivery thread: the
+        # previous frame keeps repeating on the ESP32, and the
+        # next state change pushes a fresh one. Retry once, then
+        # log and skip (user report 2026-12-09: command 0x04
+        # timed out in _remove_station and killed the app).
+        for attempt in (1, 2):
+            try:
+                self.client.set_advertisement(
+                    frame, interval_ms=self._adv_interval_ms)
+                return
+            except (Esp32Error, OSError) as exc:
+                LOG.warning(
+                    "set_advertisement failed (attempt %d/2): %s",
+                    attempt, exc)
 
     # -- join enablement (gate 2) ---------------------------------------------
     @property
@@ -453,7 +471,11 @@ class Esp32RadioBackend:
         if aid is None:
             return
         peer_ip = f"169.254.{self.network_id}.{aid + 1}"
-        self.client.set_peer(peer_ip, src_mac)
+        try:
+            self.client.set_peer(peer_ip, src_mac)
+        except Exception as exc:
+            LOG.warning("set_peer failed: %s", exc)
+            return
         with self._lock:
             self.authed_macs.add(src_mac)
             self.participants[aid] = ldn.ParticipantInfo(
@@ -473,7 +495,10 @@ class Esp32RadioBackend:
         arp_reply = ldn.build_arp_reply_eth(
             self.ap_mac, self.host_ip, src_mac, peer_ip
         )
-        self.client.eth_tx(arp_reply)
+        try:
+            self.client.eth_tx(arp_reply)
+        except Exception as exc:
+            LOG.warning("proactive ARP eth_tx failed: %s", exc)
         self._arp_resend_stop.clear()
         threading.Thread(
             target=self._arp_resend_loop,
@@ -509,7 +534,11 @@ class Esp32RadioBackend:
             reply = self.ldn.build_arp_reply_eth(
                 self.ap_mac, self.host_ip, sha, spa
             )
-            self.client.eth_tx(reply)
+            try:
+                self.client.eth_tx(reply)
+            except Exception as exc:
+                LOG.warning("ARP reply eth_tx failed: %s", exc)
+                return
             LOG.info("[ARP-PROXY] %s is-at %s -> %s",
                      tpa, self.ap_mac.hex(":"), spa)
 
