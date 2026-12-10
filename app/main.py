@@ -39,7 +39,8 @@ PROJECT_DIR = APP_DIR.parent
 sys.path.insert(0, str(PROJECT_DIR / "host"))
 sys.path.insert(0, str(APP_DIR))
 
-from i18n import detect_language, system_language_info, tr  # noqa: E402
+from i18n import (LANGUAGES, detect_language,  # noqa: E402
+                  system_language_info, tr)
 from nx2esp.carriers import (  # noqa: E402
     CARRIERS, DEFAULT_CARRIER, parse_carrier_values)
 from port_scan import scan_ports  # noqa: E402
@@ -574,6 +575,7 @@ _FONT_CANDIDATES = {
     "ja": ("Yu Gothic UI", "Meiryo UI", "Meiryo", "Segoe UI"),
     "en": ("Segoe UI", "Yu Gothic UI", "Meiryo UI"),
     "es": ("Segoe UI", "Yu Gothic UI", "Meiryo UI"),
+    "pt": ("Segoe UI", "Yu Gothic UI", "Meiryo UI"),
     # Microsoft YaHei UI is the Windows Simplified Chinese UI font.
     "zh": ("Microsoft YaHei UI", "Microsoft YaHei", "SimSun",
            "Segoe UI"),
@@ -585,6 +587,7 @@ _LOG_FONT_CANDIDATES = {
     "ja": ("Yu Gothic UI", "Meiryo UI", "Meiryo", "Consolas"),
     "en": ("Consolas", "Segoe UI"),
     "es": ("Consolas", "Segoe UI"),
+    "pt": ("Consolas", "Segoe UI"),
     "zh": ("Microsoft YaHei UI", "Microsoft YaHei", "SimSun",
            "Consolas"),
 }
@@ -843,7 +846,7 @@ class App(tk.Tk):
                 f"settings migrated {source} -> {SETTINGS_PATH}",
                 getattr(self, "debug", False))
         lang = data.get("language")
-        return lang if lang in ("ja", "en", "es", "zh") else None
+        return lang if lang in LANGUAGES else None
 
     def _save_settings(self):
         if self._save_after_id is not None:
@@ -1101,6 +1104,10 @@ class App(tk.Tk):
         self._lang_menu.add_radiobutton(
             label="中文（简体）", value="zh", variable=self._lang_var,
             command=lambda: self._apply_language("zh"))
+        self._lang_menu.add_radiobutton(
+            label="Português (Brasil)", value="pt",
+            variable=self._lang_var,
+            command=lambda: self._apply_language("pt"))
         self._menubar.add_cascade(label=self.t("menu_language"),
                                   menu=self._lang_menu)
         self.config(menu=self._menubar)

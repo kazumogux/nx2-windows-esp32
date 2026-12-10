@@ -1,6 +1,6 @@
 # NX2 Local Updater — Windows + ESP32-S3
 
-[English](#nx2-local-updater--windows--esp32-s3) | [日本語](#日本語) | [Español](#español) | [简体中文](#简体中文)
+[English](#nx2-local-updater--windows--esp32-s3) | [日本語](#日本語) | [Español](#español) | [简体中文](#简体中文) | [Português (Brasil)](#português-brasil)
 
 Update a stock Switch 2 to firmware **23.0.1** offline from a **Windows PC**,
 using an **ESP32-S3** board as the Wi-Fi/LDN radio front-end. No Linux,
@@ -64,9 +64,9 @@ A Switch 1 console itself is **not** needed at runtime, but its
    wait until the app reports delivery complete and the console
    reboots into 23.0.1 — do not stop the app at 100%.
 
-The GUI starts in Japanese, Spanish, or Simplified Chinese when the
-Windows UI language matches (English otherwise), and can be switched
-from the Language menu.
+The GUI starts in Japanese, Spanish, Simplified Chinese, or Portuguese
+when the Windows UI language matches (English otherwise), and can be
+switched from the Language menu.
 
 ## Settings (`settings.json`)
 
@@ -542,3 +542,160 @@ GitHub Actions 会构建 ESP32 固件和 Windows exe
 - 本项目自有代码采用 GNU General Public License v2.0
   (GPL-2.0) 授权；见 `LICENSE` 和 `docs/license-inventory.md`。
 - exe 中包含 esptool (GPLv2+)，用于写入 ESP32。
+
+---
+
+## Português (Brasil)
+
+Atualize um Switch 2 sem modificações para o firmware **23.0.1** offline
+a partir de um **PC Windows**, usando uma placa **ESP32-S3** como
+front-end de rádio Wi-Fi/LDN. Sem Linux, sem adaptador Wi-Fi e sem
+console Switch 1 durante o uso.
+
+Este é um front-end para Windows do [NX2 Local Updater](https://gbatemp.net/threads/updating-a-switch-2-to-23-0-1-from-a-modded-switch-1.686892/)
+de JmpCallPoo, cujo método pelo PC normalmente exige Linux. O ESP32-S3
+cuida da parte de rádio LDN; o aplicativo Windows faz o resto.
+
+> **Expectativas realistas:** a transferência leva **cerca de 30 minutos**
+> (~0,37 MiB/s medido). É lenta, mas conclui. **Não há recurso de
+> ativação de exFAT** neste aplicativo.
+>
+> **Sobre exFAT / microSD Express:** esta ferramenta **não** ativa o
+> exFAT (suporte a microSD Express) por si só. Mesmo quando o envio
+> inclui o pacote exFAT (`has_exfat=1`), a ativação não é garantida —
+> verificado: um console atualizado de 22.5.0 -> 23.0.1 com
+> `has_exfat=1` continuou com o exFAT não ativado depois. Após
+> chegar ao FW 23.0.1, o exFAT pode ser ativado via kaiHEN (pelo
+> Civ7) usando o `nx2-exfat-installer` do pacote AIO.
+
+### Requisitos
+
+Você precisa fornecer tudo o seguinte por conta própria — **nada está incluído**:
+
+- Um PC Windows
+- Uma placa ESP32-S3 com **USB nativo e 16MB de flash** (ex.: N16R8;
+  testado: Freenove ESP32-S3 MCN16R8, 16MB de flash / 8MB de PSRAM).
+  Use o conector USB nativo, não o UART. Foi relatado que uma placa
+  com 8MB de flash não funcionou (um único relato de usuário,
+  2026-12-09) — use uma placa com 16MB de flash.
+- Seu próprio `prod.keys` do Switch 1
+- Seu próprio dump de firmware do Switch 1 (17.0.0-23.5.0)
+- Sua própria pasta de firmware 23.0.1 do Switch 2
+- A **pasta `PC_SERVER` do
+  [AIO NX2 Local Updater v1.0.1](https://gbatemp.net/threads/updating-a-switch-2-to-23-0-1-from-a-modded-switch-1.686892/)**
+  — este aplicativo não a inclui; baixe o AIO e selecione a pasta
+  `PC_SERVER` dele no aplicativo.
+- Um jogo transportador (Mario Kart 8 Deluxe por padrão; Odyssey / BotW /
+  Minecraft / Civ7 / personalizado selecionáveis — os valores de versão
+  do BotW/Civ7 não estão confirmados)
+
+O console Switch 1 em si **não** é necessário durante o uso, mas o
+`prod.keys` e o dump de firmware dele são.
+
+### Uso
+
+1. Conecte o ESP32-S3 pelo conector USB nativo. O aplicativo detecta
+   automaticamente a porta COM.
+2. Selecione seu `prod.keys`, a pasta do dump do Switch 1, a pasta
+   23.0.1 do Switch 2 e a pasta `PC_SERVER` do AIO. As configurações são salvas em
+   `%APPDATA%\nx2-esp32-updater\settings.json`.
+3. **Verificar firmware** -> **Gravar no ESP32** (uma vez por sessão) ->
+   **Iniciar envio** e confirme a caixa de diálogo.
+4. No menu HOME do Switch 2, selecione o ícone do jogo transportador, pressione
+   **+** (não inicie o jogo) -> **Atualização do programa** ->
+   **Igualar a versão com usuários locais** -> entre no grupo (`PCUpdater`)
+   -> aprove a atualização no console.
+5. Aguarde ~30 minutos. Mantenha o Switch 2 offline; não desconecte o USB
+   nem a energia durante a transferência. Mesmo depois que a transferência
+   chegar a 100%, aguarde até o aplicativo informar que o envio foi
+   concluído e o console reiniciar na 23.0.1 — não pare o aplicativo em 100%.
+
+A interface inicia em japonês, espanhol, chinês simplificado ou português
+quando o idioma da interface do Windows corresponde (inglês caso
+contrário) e pode ser alterada pelo menu de idioma.
+
+### Configurações (`settings.json`)
+
+- Local: `%APPDATA%\nx2-esp32-updater\settings.json`
+  (normalmente `C:\Users\<você>\AppData\Roaming\nx2-esp32-updater\settings.json`).
+  **Não** fica ao lado do exe, então sobrevive à movimentação do
+  exe e à recompilação; as compilações nunca o apagam.
+- Armazena: caminhos selecionados (`prod.keys`, dump do Switch 1, pasta de
+  firmware do Switch 2, pasta `PC_SERVER`), porta COM, apelido,
+  canal, jogo transportador e seu title_id/versão/versão exibida,
+  e o idioma da interface. Nenhuma chave ou segredo é armazenado — apenas caminhos.
+- Salvo automaticamente sempre que um campo muda (e ao fechar).
+- Um `settings.json` antigo ao lado do exe / na pasta do aplicativo é
+  migrado automaticamente para o local AppData na primeira inicialização.
+- Para redefinir: feche o aplicativo, apague o arquivo acima e inicie novamente.
+- **Registro do envio:** cada envio grava um arquivo de registro nomeado pela
+  data/hora de início, `delivery-YYYYMMDD-HHMMSS.log`, na mesma
+  pasta do `settings.json`
+  (`%APPDATA%\nx2-esp32-updater\`). Ele contém as mesmas linhas
+  do registro da interface (sem material de chaves). Se algo falhar, envie
+  esse arquivo ao pedir ajuda.
+
+### Advertências
+
+- **Sem garantia.** Atualizações de firmware envolvem risco inerente (brick, perda de
+  dados). Use por sua conta e risco. Sem afiliação com a Nintendo ou com o
+  autor do NX2 Local Updater.
+- **Aviso sobre Variation:** consoles com exFAT já ativado
+  podem ser configuração Variation 12, e um dump de firmware Variation 11
+  falhará neles com `nim: meta missing` (2211-0516).
+  Exemplo verificado (2026-12-07): um console FW 20.1.1 com exFAT ativado
+  que recebeu um dump 23.0.1 Variation 11 começou a transferir
+  (5% exibido) e depois falhou com 2211-0516. Essa configuração
+  precisa de um dump Variation 12; não fique tentando a mesma
+  combinação. Consulte o tópico do NX2 para o estado atual.
+- Mantenha o console de destino offline / em modo avião durante todo o processo.
+- O exe não é assinado; o Windows SmartScreen pode avisar
+  (Mais informações -> Executar assim mesmo).
+- O firmware do ESP32 é compilado com ESP-IDF v6.1.x (versão fixa; APIs
+  internas de Wi-Fi são usadas).
+
+### Solução de problemas
+
+- **2211-0525 (falha na transferência / tarefa de atualização travada):** desligue
+  completamente o Switch 2, segure **Volume + e Volume −** ao
+  ligar para entrar no Modo de Manutenção e depois desligue novamente;
+  foi relatado que isso limpa a tarefa de atualização travada. Nunca
+  fique online durante isso. A recuperação não é garantida — se
+  persistir ou se repetir, não fique tentando às cegas.
+- **2211-0256 / 2211-0257 (não consegue entrar / não consegue se comunicar
+  com o outro console):** verifique o jogo transportador e o apelido do grupo
+  e entre novamente pelo **+** no ícone do transportador ->
+  Atualização do programa -> Igualar a versão com usuários locais (não
+  inicie o jogo). Verifique também a distância até o ESP32 e tente
+  outro canal (1/6/11).
+- **Tempo limite do HELLO (ESP32 não responde):** pressione o botão
+  RST (EN) do ESP32, especialmente logo após a gravação. Mantenha o
+  cabo do lado UART desconectado durante o uso (pode interferir).
+- **Porta COM não encontrada:** conecte pelo conector **USB nativo** do
+  ESP32-S3, não pelo conector UART. O aplicativo
+  seleciona automaticamente o USB nativo e exclui as portas UART.
+- **`nim: meta missing` (ex.: 2211-0516):** consoles com exFAT ativado
+  podem ser configuração Variation 12, e um dump Variation 11
+  falhará neles. Exemplo verificado (2026-12-07):
+  console FW 20.1.1 com exFAT ativado + dump 23.0.1 Variation 11
+  começou a transferir (5% exibido) e depois falhou com 2211-0516.
+  Essa configuração precisa de um dump Variation 12; não fique
+  tentando a mesma combinação. Foi relatado em geral que o console
+  continua utilizável no firmware original, mas isso não é garantido.
+  Verifique a Variation do seu dump e consulte o tópico do NX2 para o estado atual.
+
+### Compilação
+
+O GitHub Actions compila o firmware do ESP32 e o exe do Windows
+(artefato `nx2-esp32-updater-exe`). Localmente: compile `firmware/` com
+ESP-IDF v6.1.x, copie os três arquivos `.bin` para
+`app/firmware_bins/` e depois execute `app\build_windows.bat`.
+
+### Créditos / Licença
+
+- Baseado no **NX2 Local Updater AIO** de JmpCallPoo. O
+  `PC_SERVER` do AIO (GPL-2.0; não incluído aqui, fornecido pelo usuário em tempo de execução)
+  fornece a extração de segredos (`nx1_keys.py`) usada pela rota padrão.
+- O código próprio deste projeto é licenciado sob a GNU General Public
+  License v2.0 (GPL-2.0); consulte `LICENSE` e `docs/license-inventory.md`.
+- O esptool (GPLv2+) está incluído no exe para gravar no ESP32.

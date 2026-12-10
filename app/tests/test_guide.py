@@ -62,7 +62,7 @@ def test_phase_detection():
         "transferring") == "finalizing"
 
 def test_i18n_keys_complete():
-    for lang in ("en", "es", "zh"):
+    for lang in ("en", "es", "zh", "pt"):
         assert set(STRINGS["ja"]) == set(STRINGS[lang])
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from i18n import (STRINGS, detect_language,  # noqa: E402
+from i18n import (LANGUAGES, STRINGS, detect_language,  # noqa: E402
                   system_language_info, tr)
 from main import WorkflowState, format_start_confirm  # noqa: E402
 
@@ -52,6 +52,7 @@ def test_detect_language_saved_wins():
     assert detect_language(saved="ja", langid=0x0409) == "ja"
     assert detect_language(saved="es", langid=0x0409) == "es"
     assert detect_language(saved="zh", langid=0x0409) == "zh"
+    assert detect_language(saved="pt", langid=0x0409) == "pt"
 
 
 def test_detect_language_windows_langid():
@@ -62,6 +63,8 @@ def test_detect_language_windows_langid():
     assert detect_language(langid=0x080A) == "es"  # es-MX
     assert detect_language(langid=0x0804) == "zh"  # zh-CN
     assert detect_language(langid=0x0404) == "zh"  # zh-TW
+    assert detect_language(langid=0x0416) == "pt"  # pt-BR
+    assert detect_language(langid=0x0816) == "pt"  # pt-PT
 
 
 def test_detect_language_locale_fallback():
@@ -70,11 +73,15 @@ def test_detect_language_locale_fallback():
     assert detect_language(langid=None, locale_name="") == "en"
     assert detect_language(langid=None, locale_name="es_ES") == "es"
     assert detect_language(langid=None, locale_name="zh_CN") == "zh"
+    assert detect_language(langid=None, locale_name="pt_BR") == "pt"
+    assert detect_language(
+        langid=None, locale_name="Portuguese_Brazil") == "pt"
 
 
 def test_string_tables_complete():
     import string
-    langs = ("ja", "en", "es", "zh")
+    langs = ("ja", "en", "es", "zh", "pt")
+    assert LANGUAGES == langs
     assert set(STRINGS) == set(langs)
     for lang in langs:
         assert set(STRINGS[lang]) == set(STRINGS["en"])
@@ -101,6 +108,19 @@ def test_confirm_dialog_english():
     assert "Start delivery?" in text
     assert tr("en", "flash") == "Flash ESP32"
     assert tr("ja", "flash") == "ESP32へ書き込み"
+
+
+def test_confirm_dialog_portuguese():
+    values = {"nx2_fw_dir": r"D:\fw", "port": "COM10",
+              "nickname": "PCUpdater", "channel": "1"}
+    summary = {"file_count": 299, "meta_count": 150,
+               "total_bytes": int(771.5 * 1024 * 1024),
+               "sysupdate_version": 0x5C01753C, "has_exfat": True}
+    text = format_start_confirm(values, summary, "pt")
+    assert "exFAT: sim" in text
+    assert "Iniciar o envio?" in text
+    assert tr("pt", "flash") == "Gravar no ESP32"
+    assert tr("pt", "menu_language") == "Idioma"
 
 
 
@@ -182,7 +202,7 @@ def test_startup_diagnostics_not_in_gui_log():
     assert 'self.t("icon_status"' not in src
     assert "self.log(self.port_note" not in src
     assert '"--debug" in sys.argv' in src
-    for lang in ("ja", "en", "es", "zh"):
+    for lang in ("ja", "en", "es", "zh", "pt"):
         assert "lang_startup" not in STRINGS[lang]
         assert "icon_status" not in STRINGS[lang]
 
@@ -212,8 +232,10 @@ def test_font_candidates_per_language():
     assert font_family_for("en", fams) == "Segoe UI"
     assert font_family_for("es", fams) == "Segoe UI"
     assert font_family_for("zh", fams) == "Microsoft YaHei UI"
+    assert font_family_for("pt", fams) == "Segoe UI"
     assert log_font_for("zh", fams)[0] == "Microsoft YaHei UI"
     assert log_font_for("es", fams)[0] == "Consolas"
+    assert log_font_for("pt", fams)[0] == "Consolas"
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
