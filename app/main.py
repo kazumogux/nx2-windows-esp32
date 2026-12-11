@@ -1503,8 +1503,8 @@ class App(tk.Tk):
                       width=width).grid(row=0, column=col * 2 + 1,
                                         sticky="w", padx=(0, 10))
         self.carrier_note = ttk.Label(files, style="Muted.TLabel")
-        self._wrap_labels.append((self.carrier_note, 230))
-        self.carrier_note.grid(row=8, column=1, columnspan=4,
+        self._wrap_labels.append((self.carrier_note, 40))
+        self.carrier_note.grid(row=8, column=0, columnspan=5,
                                sticky="ew", **pad)
         # Actions card: buttons, both statuses side by side,
         # progress bar + label on one row.

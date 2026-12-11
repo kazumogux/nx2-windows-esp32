@@ -50,7 +50,7 @@ STRINGS = {
         "carrier_app_version": "version",
         "carrier_display_version": "表示バージョン",
         "carrier_note_confirmed": "既知プリセット（NX2成功報告のconfig.ini値）。マリカはPC経路で実証済みの version 0 / 3.0.4 を使用。",
-        "carrier_note_unconfirmed": "title_idは既知（出典: {source}）ですが、version/表示バージョンはNX2で未確認です。サンプル値が入っているので、必要なら手入力で修正してください。",
+        "carrier_note_unconfirmed": "title_idは既知（出典: {source}）ですが、\nversion/表示バージョンはNX2で未確認です。サンプル値が入っているので、必要なら手入力で修正してください。",
         "carrier_note_custom": "title_id / version / 表示バージョンを手入力してください（例: 0x0100152000022000 / 0x40000 / 4.0.1）。",
         "carrier_invalid_title": "キャリア設定が不正です",
         "carrier_invalid": "キャリア設定を確認してください:\n{msg}",
