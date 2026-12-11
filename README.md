@@ -32,6 +32,10 @@ You must supply all of the following yourself — **none are bundled**:
   Use the native-USB socket, not UART. An 8MB-flash board was
   reported not to work (single user report, 2026-12-09) —
   use a 16MB-flash board.
+  - **Board condition:** ESP32-S3 + native USB + 16MB flash + 8MB Octal PSRAM (N16R8); the firmware assumes Octal PSRAM.
+  - **Tested:** Freenove ESP32-S3 MCN16R8; DevKitC-1-style clone N16R8 board (confirmed by Narciso).
+  - **Expected to work by spec (untested):** Espressif ESP32-S3-DevKitC-1 N16R8, DevKitC-1-compatible clone N16R8 boards (Hosyond / Lonely Binary / YD-ESP32-S3, etc.), Arduino Nano ESP32 (16MB/8MB), Seeed XIAO ESP32-S3 Plus (16MB/8MB), LILYGO T-Display-S3 (16MB/8MB).
+  - **Not supported:** 8MB flash or less (including Seeed XIAO ESP32S3 / Sense), no PSRAM / Quad PSRAM (N16, N8R2, etc.; N8R2 confirmed not to work), ESP32 (original) / S2 / C3 / C6, Raspberry Pi Pico 2W.
 - Your own Switch 1 `prod.keys`
 - Your own Switch 1 firmware dump (17.0.0-23.5.0)
 - Your own Switch 2 23.0.1 firmware folder
@@ -169,6 +173,10 @@ Switch 1本体も不要です（ただし自分のprod.keysとSwitch 1ダンプ�
   Freenove ESP32-S3 MCN16R8）のボードが必要です。8MB flashの
   ボードは動作しなかったとの報告があります（2026-12-09、
   ユーザー1件の報告）。16MB flashのボードを使ってください。
+  - **ボード条件：** ESP32-S3 + native USB + 16MB flash + 8MB Octal PSRAM（N16R8）。ファームウェアはOctal PSRAM前提です。
+  - **動作確認済み：** Freenove ESP32-S3 MCN16R8、DevKitC-1型クローンN16R8ボード（Narcisoさん確認）。
+  - **仕様上対応見込み（未検証）：** Espressif ESP32-S3-DevKitC-1 N16R8, DevKitC-1-compatible clone N16R8 boards (Hosyond / Lonely Binary / YD-ESP32-S3, etc.), Arduino Nano ESP32 (16MB/8MB), Seeed XIAO ESP32-S3 Plus (16MB/8MB), LILYGO T-Display-S3 (16MB/8MB)。
+  - **非対応：** 8MB flash以下（Seeed XIAO ESP32S3 / Sense含む）、PSRAMなし／Quad PSRAM（N16、N8R2など。N8R2は実例で動作せず）、ESP32無印／S2／C3／C6、Raspberry Pi Pico 2W。
 - **exFAT有効化機能はありません。**
 
 > **exFAT／microSD Expressについて：** このツール自体ではexFAT
@@ -269,6 +277,10 @@ Debes aportar todo lo siguiente por tu cuenta; **nada viene incluido**:
   8 MB de PSRAM). Usa el puerto USB nativo, no el UART. Se ha
   reportado que una placa de 8 MB de flash no funcionó (un solo
   reporte de usuario, 2026-12-09): usa una placa de 16 MB.
+  - **Condición de la placa:** ESP32-S3 + USB nativo + 16 MB de flash + 8 MB de PSRAM Octal (N16R8); el firmware supone PSRAM Octal.
+  - **Probada:** Freenove ESP32-S3 MCN16R8; placa clon tipo DevKitC-1 N16R8 (confirmada por Narciso).
+  - **Compatibles según las especificaciones (sin probar):** Espressif ESP32-S3-DevKitC-1 N16R8, DevKitC-1-compatible clone N16R8 boards (Hosyond / Lonely Binary / YD-ESP32-S3, etc.), Arduino Nano ESP32 (16MB/8MB), Seeed XIAO ESP32-S3 Plus (16MB/8MB), LILYGO T-Display-S3 (16MB/8MB).
+  - **No compatibles:** 8 MB de flash o menos (incluidas Seeed XIAO ESP32S3 / Sense), sin PSRAM / PSRAM Quad (N16, N8R2, etc.; N8R2 confirmado que no funciona), ESP32 (original) / S2 / C3 / C6, Raspberry Pi Pico 2W.
 - El ejecutable (exe) de esta aplicación (en la Release)
 - Tu propio `prod.keys` de Switch 1
 - Tu propio volcado (dump) de firmware de Switch 1 (17.0.0-23.5.0)
@@ -435,6 +447,10 @@ ESP-IDF v6.1.x, copia los tres archivos `.bin` en
   8MB PSRAM）。请使用原生 USB 接口，不要使用 UART 接口。
   据报告 8MB flash 的开发板无法工作（2026-12-09 的单个用户
   报告）——请使用 16MB flash 的开发板。
+  - **开发板条件：** ESP32-S3 + 原生 USB + 16MB flash + 8MB Octal PSRAM（N16R8）；固件以 Octal PSRAM 为前提。
+  - **已测试：** Freenove ESP32-S3 MCN16R8；DevKitC-1 型克隆 N16R8 开发板（Narciso 确认）。
+  - **按规格预计可用（未验证）：** Espressif ESP32-S3-DevKitC-1 N16R8, DevKitC-1-compatible clone N16R8 boards (Hosyond / Lonely Binary / YD-ESP32-S3, etc.), Arduino Nano ESP32 (16MB/8MB), Seeed XIAO ESP32-S3 Plus (16MB/8MB), LILYGO T-Display-S3 (16MB/8MB)。
+  - **不支持：** 8MB flash 或更小（包括 Seeed XIAO ESP32S3 / Sense）、无 PSRAM / Quad PSRAM（N16、N8R2 等；N8R2 已确认无法工作）、ESP32（原版）/ S2 / C3 / C6、Raspberry Pi Pico 2W。
 - 本应用的 exe（在 Release 中）
 - 你自己的 Switch 1 `prod.keys`
 - 你自己的 Switch 1 固件转储（17.0.0-23.5.0）
@@ -578,6 +594,10 @@ Você precisa fornecer tudo o seguinte por conta própria — **nada está inclu
   Use o conector USB nativo, não o UART. Foi relatado que uma placa
   com 8MB de flash não funcionou (um único relato de usuário,
   2026-12-09) — use uma placa com 16MB de flash.
+  - **Condição da placa:** ESP32-S3 + USB nativo + 16MB de flash + 8MB de PSRAM Octal (N16R8); o firmware pressupõe PSRAM Octal.
+  - **Testada:** Freenove ESP32-S3 MCN16R8; placa clone tipo DevKitC-1 N16R8 (confirmada pelo Narciso).
+  - **Compatíveis pelas especificações (não testadas):** Espressif ESP32-S3-DevKitC-1 N16R8, DevKitC-1-compatible clone N16R8 boards (Hosyond / Lonely Binary / YD-ESP32-S3, etc.), Arduino Nano ESP32 (16MB/8MB), Seeed XIAO ESP32-S3 Plus (16MB/8MB), LILYGO T-Display-S3 (16MB/8MB).
+  - **Não compatíveis:** 8MB de flash ou menos (incluindo Seeed XIAO ESP32S3 / Sense), sem PSRAM / PSRAM Quad (N16, N8R2, etc.; N8R2 confirmado que não funciona), ESP32 (original) / S2 / C3 / C6, Raspberry Pi Pico 2W.
 - Seu próprio `prod.keys` do Switch 1
 - Seu próprio dump de firmware do Switch 1 (17.0.0-23.5.0)
 - Sua própria pasta de firmware 23.0.1 do Switch 2
@@ -735,6 +755,10 @@ ESP32-S3가 LDN 무선 부분을 담당하고, 나머지는 Windows 앱이
   사용하세요. 8MB 플래시 보드는 동작하지 않았다는 보고가
   있습니다(사용자 1명의 보고, 2026-12-09) — 16MB 플래시
   보드를 사용하세요.
+  - **보드 조건:** ESP32-S3 + 네이티브 USB + 16MB 플래시 + 8MB Octal PSRAM(N16R8). 펌웨어는 Octal PSRAM을 전제로 합니다.
+  - **검증됨:** Freenove ESP32-S3 MCN16R8, DevKitC-1형 클론 N16R8 보드(Narciso 확인).
+  - **사양상 대응 예상(미검증):** Espressif ESP32-S3-DevKitC-1 N16R8, DevKitC-1-compatible clone N16R8 boards (Hosyond / Lonely Binary / YD-ESP32-S3, etc.), Arduino Nano ESP32 (16MB/8MB), Seeed XIAO ESP32-S3 Plus (16MB/8MB), LILYGO T-Display-S3 (16MB/8MB).
+  - **미대응:** 8MB 플래시 이하(Seeed XIAO ESP32S3 / Sense 포함), PSRAM 없음/Quad PSRAM(N16, N8R2 등. N8R2는 실례로 동작하지 않음), ESP32(무인)/S2/C3/C6, Raspberry Pi Pico 2W.
 - 본인의 Switch 1 `prod.keys`
 - 본인의 Switch 1 펌웨어 덤프 (17.0.0-23.5.0)
 - 본인의 Switch 2 23.0.1 펌웨어 폴더
