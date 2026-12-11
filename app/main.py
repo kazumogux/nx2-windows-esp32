@@ -576,6 +576,8 @@ _FONT_CANDIDATES = {
     "en": ("Segoe UI", "Yu Gothic UI", "Meiryo UI"),
     "es": ("Segoe UI", "Yu Gothic UI", "Meiryo UI"),
     "pt": ("Segoe UI", "Yu Gothic UI", "Meiryo UI"),
+    # Malgun Gothic is the Windows Korean UI font.
+    "ko": ("Malgun Gothic", "Segoe UI", "Yu Gothic UI"),
     # Microsoft YaHei UI is the Windows Simplified Chinese UI font.
     "zh": ("Microsoft YaHei UI", "Microsoft YaHei", "SimSun",
            "Segoe UI"),
@@ -588,6 +590,8 @@ _LOG_FONT_CANDIDATES = {
     "en": ("Consolas", "Segoe UI"),
     "es": ("Consolas", "Segoe UI"),
     "pt": ("Consolas", "Segoe UI"),
+    # Consolas has no Hangul; Malgun Gothic for Korean logs.
+    "ko": ("Malgun Gothic", "Consolas", "Segoe UI"),
     "zh": ("Microsoft YaHei UI", "Microsoft YaHei", "SimSun",
            "Consolas"),
 }
@@ -1108,6 +1112,9 @@ class App(tk.Tk):
             label="Português (Brasil)", value="pt",
             variable=self._lang_var,
             command=lambda: self._apply_language("pt"))
+        self._lang_menu.add_radiobutton(
+            label="한국어", value="ko", variable=self._lang_var,
+            command=lambda: self._apply_language("ko"))
         self._menubar.add_cascade(label=self.t("menu_language"),
                                   menu=self._lang_menu)
         self.config(menu=self._menubar)

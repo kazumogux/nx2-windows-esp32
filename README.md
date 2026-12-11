@@ -1,6 +1,6 @@
 # NX2 Local Updater — Windows + ESP32-S3
 
-[English](#nx2-local-updater--windows--esp32-s3) | [日本語](#日本語) | [Español](#español) | [简体中文](#简体中文) | [Português (Brasil)](#português-brasil)
+[English](#nx2-local-updater--windows--esp32-s3) | [日本語](#日本語) | [Español](#español) | [简体中文](#简体中文) | [Português (Brasil)](#português-brasil) | [한국어](#한국어)
 
 Update a stock Switch 2 to firmware **23.0.1** offline from a **Windows PC**,
 using an **ESP32-S3** board as the Wi-Fi/LDN radio front-end. No Linux,
@@ -64,9 +64,9 @@ A Switch 1 console itself is **not** needed at runtime, but its
    wait until the app reports delivery complete and the console
    reboots into 23.0.1 — do not stop the app at 100%.
 
-The GUI starts in Japanese, Spanish, Simplified Chinese, or Portuguese
-when the Windows UI language matches (English otherwise), and can be
-switched from the Language menu.
+The GUI starts in Japanese, Spanish, Simplified Chinese, Portuguese, or
+Korean when the Windows UI language matches (English otherwise), and
+can be switched from the Language menu.
 
 ## Settings (`settings.json`)
 
@@ -610,9 +610,9 @@ O console Switch 1 em si **não** é necessário durante o uso, mas o
    chegar a 100%, aguarde até o aplicativo informar que o envio foi
    concluído e o console reiniciar na 23.0.1 — não pare o aplicativo em 100%.
 
-A interface inicia em japonês, espanhol, chinês simplificado ou português
-quando o idioma da interface do Windows corresponde (inglês caso
-contrário) e pode ser alterada pelo menu de idioma.
+A interface inicia em japonês, espanhol, chinês simplificado, português
+ou coreano quando o idioma da interface do Windows corresponde
+(inglês caso contrário) e pode ser alterada pelo menu de idioma.
 
 ### Configurações (`settings.json`)
 
@@ -699,3 +699,164 @@ ESP-IDF v6.1.x, copie os três arquivos `.bin` para
 - O código próprio deste projeto é licenciado sob a GNU General Public
   License v2.0 (GPL-2.0); consulte `LICENSE` e `docs/license-inventory.md`.
 - O esptool (GPLv2+) está incluído no exe para gravar no ESP32.
+
+## 한국어
+
+개조하지 않은 Switch 2를 **Windows PC**에서 오프라인으로 펌웨어
+**23.0.1**로 업데이트합니다. **ESP32-S3** 보드를 Wi-Fi/LDN 무선
+프런트엔드로 사용합니다. Linux도, Wi-Fi 동글도, 사용 중 Switch 1
+본체도 필요 없습니다.
+
+이 도구는 JmpCallPoo의 [NX2 Local Updater](https://gbatemp.net/threads/updating-a-switch-2-to-23-0-1-from-a-modded-switch-1.686892/)
+PC 방식(원래 Linux 필요)을 위한 Windows 프런트엔드입니다.
+ESP32-S3가 LDN 무선 부분을 담당하고, 나머지는 Windows 앱이
+처리합니다.
+
+> **현실적인 기대치:** 전송에는 **약 30분**이 걸립니다
+> (측정값 ~0.37 MiB/s). 느리지만 완료됩니다. 이 앱에는
+> **exFAT 활성화 기능이 없습니다**.
+>
+> **exFAT / microSD Express에 대해:** 이 도구는 자체적으로 exFAT
+> (microSD Express 지원)를 활성화하지 **않습니다**. 전송에 exFAT
+> 패키지가 포함되어 있어도(`has_exfat=1`) 활성화는 보장되지
+> 않습니다 — 확인된 사례: 22.5.0 -> 23.0.1을 `has_exfat=1`로
+> 업데이트한 본체도 이후 exFAT가 비활성 상태였습니다. FW 23.0.1에
+> 도달한 후에는 kaiHEN(Civ7 경유)에서 AIO 패키지의
+> `nx2-exfat-installer`를 사용해 활성화할 수 있습니다.
+
+### 요구 사항
+
+다음은 모두 직접 준비해야 합니다 — **포함된 것은 없습니다**:
+
+- Windows PC
+- **네이티브 USB와 16MB 플래시**를 갖춘 ESP32-S3 보드
+  (예: N16R8, 검증됨: Freenove ESP32-S3 MCN16R8,
+  16MB 플래시 / 8MB PSRAM). UART가 아닌 네이티브 USB 소켓을
+  사용하세요. 8MB 플래시 보드는 동작하지 않았다는 보고가
+  있습니다(사용자 1명의 보고, 2026-12-09) — 16MB 플래시
+  보드를 사용하세요.
+- 본인의 Switch 1 `prod.keys`
+- 본인의 Switch 1 펌웨어 덤프 (17.0.0-23.5.0)
+- 본인의 Switch 2 23.0.1 펌웨어 폴더
+- **[AIO NX2 Local Updater v1.0.1](https://gbatemp.net/threads/updating-a-switch-2-to-23-0-1-from-a-modded-switch-1.686892/)의
+  `PC_SERVER` 폴더** — 이 앱에는 포함되어 있지 않습니다.
+  AIO를 다운로드해 앱에서 그 `PC_SERVER` 폴더를 선택하세요.
+- 캐리어 게임 (기본값 마리오 카트 8 디럭스, 오디세이 / BotW /
+  Minecraft / Civ7 / 사용자 지정 선택 가능 — BotW/Civ7 버전
+  값은 확인되지 않았습니다)
+
+사용 중 Switch 1 본체 자체는 필요 없지만, 그 `prod.keys`와
+펌웨어 덤프는 필요합니다.
+
+### 사용 방법
+
+1. ESP32-S3를 네이티브 USB 소켓에 연결합니다. 앱이 COM 포트를
+   자동으로 감지합니다.
+2. `prod.keys`, Switch 1 덤프 폴더, Switch 2 23.0.1 폴더,
+   AIO의 `PC_SERVER` 폴더를 선택합니다. 설정은
+   `%APPDATA%\nx2-esp32-updater\settings.json`에 저장됩니다.
+3. **펌웨어 검증** -> **ESP32에 쓰기** (세션마다 1회) ->
+   **전송 시작**, 확인 대화상자에서 승인합니다.
+4. Switch 2 HOME 메뉴에서 캐리어 게임 아이콘을 선택하고
+   **+**를 누릅니다 (게임은 시작하지 않음) ->
+   **소프트웨어 업데이트** -> **가까운 사람과 버전 맞추기** ->
+   그룹(`PCUpdater`)에 참가 -> 본체에서 업데이트를 승인합니다.
+5. 약 30분 기다립니다. Switch 2는 오프라인으로 유지하고,
+   전송 중 USB나 전원을 뽑지 마세요. 전송이 100%에 도달한
+   뒤에도 앱이 전송 완료를 알리고 본체가 23.0.1로 재부팅될
+   때까지 기다리세요 — 100%에서 앱을 중지하지 마세요.
+
+GUI는 Windows UI 언어가 일본어, 스페인어, 중국어 간체,
+포르투갈어 또는 한국어와 일치하면 해당 언어로 시작하고
+(그 외에는 영어), 언어 메뉴에서 변경할 수 있습니다.
+
+### 설정 (`settings.json`)
+
+- 위치: `%APPDATA%\nx2-esp32-updater\settings.json`
+  (보통 `C:\Users\<사용자>\AppData\Roaming\nx2-esp32-updater\settings.json`).
+  exe 옆이 **아니므로** exe를 옮기거나 다시 빌드해도 유지되며,
+  빌드 시 삭제되지 않습니다.
+- 저장 항목: 선택한 경로(`prod.keys`, Switch 1 덤프, Switch 2
+  펌웨어 폴더, `PC_SERVER` 폴더), COM 포트, 닉네임, 채널,
+  캐리어 게임과 그 title_id/version/표시 버전, GUI 언어.
+  키나 비밀 정보는 저장되지 않습니다 — 경로만 저장됩니다.
+- 항목이 변경될 때마다 (그리고 종료 시) 자동 저장됩니다.
+- exe 옆 / 앱 폴더에 있던 기존 `settings.json`은 첫 실행 시
+  AppData 위치로 자동 이전됩니다.
+- 초기화하려면: 앱을 종료하고 위 파일을 삭제한 뒤 다시
+  시작하세요.
+- **전송 로그:** 각 전송마다 시작 날짜/시간 이름의 로그 파일
+  `delivery-YYYYMMDD-HHMMSS.log`가 `settings.json`과 같은
+  폴더(`%APPDATA%\nx2-esp32-updater\`)에 기록됩니다. GUI
+  로그와 같은 줄이 들어 있습니다 (키 정보 없음). 문제가
+  생기면 도움을 요청할 때 이 파일을 보내세요.
+
+### 경고
+
+- **보증 없음.** 펌웨어 업데이트에는 본질적인 위험(벽돌,
+  데이터 손실)이 있습니다. 본인 책임으로 사용하세요.
+  Nintendo 및 NX2 Local Updater 제작자와는 무관합니다.
+- **Variation 경고:** exFAT가 이미 활성화된 본체는 Variation 12
+  구성일 수 있으며, Variation 11 펌웨어 덤프는
+  `nim: meta missing` (2211-0516)으로 실패합니다.
+  확인된 사례 (2026-12-07): exFAT가 활성화된 FW 20.1.1 본체가
+  Variation 11 23.0.1 덤프를 받아 전송이 시작됐지만
+  (5% 표시) 이후 2211-0516으로 실패했습니다. 이 구성에는
+  Variation 12 덤프가 필요합니다. 같은 조합을 반복 시도하지
+  마세요. 현재 상태는 NX2 스레드를 확인하세요.
+- 대상 본체는 전 과정 동안 오프라인 / 비행기 모드로
+  유지하세요.
+- exe는 서명되지 않았으므로 Windows SmartScreen이 경고할 수
+  있습니다 (추가 정보 -> 실행).
+- ESP32 펌웨어는 ESP-IDF v6.1.x로 빌드됩니다 (버전 고정,
+  내부 Wi-Fi API 사용).
+
+### 문제 해결
+
+- **2211-0525 (전송 실패 / 업데이트 작업 멈춤):** Switch 2를
+  완전히 끄고, **볼륨 +와 볼륨 −**를 누른 채 전원을 켜
+  유지보수 모드로 들어간 뒤 다시 끄세요. 멈춘 업데이트
+  작업이 정리됐다는 보고가 있습니다. 이 과정에서는 절대
+  온라인으로 연결하지 마세요. 복구는 보장되지 않습니다 —
+  지속되거나 반복되면 무작정 재시도하지 마세요.
+- **2211-0256 / 2211-0257 (참가 불가 / 상대 본체와 통신
+  불가):** 캐리어 게임과 그룹 닉네임을 확인하고, 캐리어
+  아이콘에서 **+** -> 소프트웨어 업데이트 -> 가까운 사람과
+  버전 맞추기로 다시 참가하세요 (게임은 시작하지 않음).
+  ESP32와의 거리도 확인하고 다른 채널(1/6/11)을
+  시도해 보세요.
+- **HELLO 시간 초과 (ESP32 응답 없음):** ESP32의 RST (EN)
+  버튼을 누르세요. 특히 쓰기 직후에 그렇습니다. 사용 중에는
+  UART 쪽 케이블을 뽑아 두세요 (간섭할 수 있습니다).
+- **COM 포트를 찾을 수 없음:** UART 소켓이 아닌 ESP32-S3의
+  **네이티브 USB** 소켓으로 연결하세요. 앱은 네이티브 USB를
+  자동 선택하고 UART 포트는 제외합니다.
+- **`nim: meta missing` (예: 2211-0516):** exFAT가 활성화된
+  본체는 Variation 12 구성일 수 있으며, Variation 11 덤프는
+  실패합니다. 확인된 사례 (2026-12-07): exFAT 활성화된
+  FW 20.1.1 본체 + Variation 11 23.0.1 덤프에서 전송이
+  시작됐지만 이후 2211-0516으로 실패했습니다. 이 구성에는
+  Variation 12 덤프가 필요합니다. 같은 조합을 반복 시도하지
+  마세요. 일반적으로 본체는 원래 펌웨어로 계속 사용할 수
+  있다고 보고됐지만 보장되지는 않습니다. 덤프의 Variation을
+  확인하고 현재 상태는 NX2 스레드를 참고하세요.
+
+### 빌드
+
+GitHub Actions가 ESP32 펌웨어와 Windows exe를 빌드합니다
+(아티팩트 `nx2-esp32-updater-exe`). 로컬에서는 ESP-IDF
+v6.1.x로 `firmware/`를 빌드하고 `.bin` 파일 3개를
+`app/firmware_bins/`에 복사한 뒤 `app\build_windows.bat`을
+실행하세요.
+
+### 크레딧 / 라이선스
+
+- JmpCallPoo의 **NX2 Local Updater AIO**를 기반으로 합니다.
+  AIO의 `PC_SERVER`(GPL-2.0, 여기에는 포함되지 않으며 실행
+  시 사용자가 제공)가 기본 경로에서 사용하는 비밀 정보
+  추출(`nx1_keys.py`)을 제공합니다.
+- 이 프로젝트 자체 코드는 GNU General Public License v2.0
+  (GPL-2.0)으로 라이선스됩니다. `LICENSE`와
+  `docs/license-inventory.md`를 참고하세요.
+- esptool(GPLv2+)이 ESP32 쓰기를 위해 exe에 포함되어
+  있습니다.

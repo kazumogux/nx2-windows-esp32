@@ -1,7 +1,7 @@
-"""UI strings (ja/en/es/zh/pt) and system-language detection.
+"""UI strings (ja/en/es/zh/pt/ko) and system-language detection.
 
 Startup language: saved setting if present, else the Windows UI
-language when it is Japanese/Spanish/Chinese/Portuguese,
+language when it is Japanese/Spanish/Chinese/Portuguese/Korean,
 English otherwise. The Language
 menu can switch at runtime; the choice is persisted in settings.json.
 """
@@ -11,7 +11,7 @@ from __future__ import annotations
 import locale
 import sys
 
-LANGUAGES = ("ja", "en", "es", "zh", "pt")
+LANGUAGES = ("ja", "en", "es", "zh", "pt", "ko")
 
 STRINGS = {
     "ja": {
@@ -849,6 +849,140 @@ STRINGS = {
         "exfat_yes": "sim",
         "exfat_no": "não",
     },
+    "ko": {
+        "title": "NX2 Local Updater Windows + ESP32-S3",
+        "subtitle": "Windows PC + ESP32-S3로 Switch 2를 로컬 업데이트 (23.0.1)",
+        "menu_language": "언어",
+        "step1": "1. 펌웨어 검증",
+        "step2": "2. ESP32에 쓰기",
+        "step3": "3. 전송 시작",
+        "card_device": "기기",
+        "card_files": "파일 / 폴더",
+        "card_actions": "실행",
+        "card_log": "로그",
+        "card_guide": "Switch 2에서의 조작 순서",
+        "port": "ESP32 COM 포트",
+        "rescan": "다시 검색",
+        "prod_keys": "prod.keys (Switch 1)",
+        "nx1_fw": "Switch 1 FW 덤프 폴더",
+        "nx2_fw_dir": "Switch 2 23.0.1 폴더",
+        "pc_server_dir": "PC_SERVER 폴더",
+        "browse": "찾아보기…",
+        "note_pc_server": "[중요] 이 앱에는 PC_SERVER가 포함되어 있지 않습니다. AIO NX2 Local Updater v1.0.1을 구해 그 안의 PC_SERVER 폴더를 선택하세요.\nprod.keys, Switch 1 덤프, Switch 2 펌웨어도 직접 준비해야 합니다 (포함되지 않습니다).",
+        "nickname": "닉네임",
+        "carrier": "캐리어 게임",
+        "carrier_mk8d": "마리오 카트 8 디럭스",
+        "carrier_odyssey": "슈퍼 마리오 오디세이",
+        "carrier_botw": "젤다의 전설 브레스 오브 더 와일드",
+        "carrier_minecraft": "Minecraft",
+        "carrier_civ7": "Civilization VII",
+        "carrier_custom": "사용자 지정 (수동 입력)",
+        "carrier_tid": "title_id",
+        "carrier_app_version": "version",
+        "carrier_display_version": "표시 버전",
+        "carrier_note_confirmed": "알려진 프리셋 (NX2 성공 보고의 config.ini 값). 마리오 카트는 PC 경로에서 검증된 version 0 / 3.0.4를 사용합니다.",
+        "carrier_note_unconfirmed": "title_id는 알려져 있지만 (출처: {source}), version/표시 버전은 NX2에서 확인되지 않았습니다. 샘플 값이 입력되어 있으니 필요하면 수동으로 수정하세요.",
+        "carrier_note_custom": "title_id / version / 표시 버전을 수동으로 입력하세요 (예: 0x0100152000022000 / 0x40000 / 4.0.1).",
+        "carrier_invalid_title": "캐리어 설정이 올바르지 않습니다",
+        "carrier_invalid": "캐리어 설정을 확인하세요:\n{msg}",
+        "channel": "채널",
+        "validate": "펌웨어 검증",
+        "flash": "ESP32에 쓰기",
+        "start": "전송 시작",
+        "stop": "중지",
+        "status_fw_ng": "● 미검증: 먼저 펌웨어를 검증하세요",
+        "status_fw_ok": "● 검증 완료: ESP32에 쓸 수 있습니다",
+        "status_flash_ng": "● 미기록: 전송 전에 ESP32에 쓰세요.\n(세션마다 1회 필요, 이미 썼어도 필요)",
+        "status_flash_ok": "● 쓰기 완료: 전송을 시작할 수 있습니다",
+        "pick_prod_keys": "prod.keys 선택",
+        "pick_folder": "폴더 선택",
+        "all_files": "모든 파일",
+        "delivering": "전송 중… {pct}%",
+        "delivering_rate": "전송 중… {pct}% ({mib} MiB, {rate} MiB/s, 약 {eta}분 남음)",
+        "verifying_pct": "펌웨어 검증 중… {pct}% ({done}/{total} 파일)",
+        "verifying_done": "검증 완료 100%",
+        "verify_failed_label": "검증 실패",
+        "flashing": "ESP32에 쓰는 중…",
+        "flashing_pct": "ESP32에 쓰는 중… {pct}%",
+        "flash_done_label": "쓰기 완료 100%",
+        "flash_failed_label": "쓰기 실패",
+        "deps_missing_title": "의존 라이브러리가 없습니다",
+        "deps_missing_log": "의존 라이브러리 없음: {pkgs}",
+        "port_scan_failed": "포트 검색 실패: {e} (pyserial 확인)",
+        "uart_excluded": "(UART CH343 {names} 제외. 실험 중에는 UART 케이블을 뽑으세요.)",
+        "preflight_failed_title": "사전 확인 실패",
+        "preflight_ng": "사전 확인 실패:\n{msg}",
+        "missing_input_title": "입력 누락",
+        "validate_missing": "PC_SERVER 폴더와 23.0.1 폴더를 선택하세요.",
+        "validate_ok": "검증 완료: 펌웨어 폴더가 올바릅니다.",
+        "validate_ng": "검증 실패:\n{msg}",
+        "validate_failed_title": "펌웨어 검증 실패",
+        "validate_failed_body": "검증에 실패했습니다.\n\n{msg}",
+        "port_not_selected_title": "포트 미선택",
+        "port_not_selected": "ESP32-S3 COM 포트가 선택되지 않았습니다.",
+        "flash_bins_missing_title": "펌웨어 바이너리가 없습니다",
+        "flash_bins_missing": "app/firmware_bins/에 다음 파일이 없습니다:\n{missing}\n\nfirmware/build/ 출력 (bootloader/bootloader.bin, partition_table/partition-table.bin, nx2_esp32_radio.bin)을 복사하세요. firmware_bins/README.md를 참고하세요.",
+        "flash_confirm_title": "쓰기 확인",
+        "flash_confirm": "{port}의 ESP32-S3에 펌웨어를 씁니다.\nUART 케이블이 뽑혀 있나요?",
+        "flash_done": "쓰기 완료. RST 버튼으로 정상 부팅하세요.",
+        "flash_done_title": "쓰기 완료",
+        "flash_done_dialog": "ESP32 쓰기가 완료되었습니다.\n\n자동 리셋을 시도했지만, 확실히 하기 위해 보드의 RST (EN) 버튼을 눌러 정상 부팅하고 몇 초 기다린 뒤 전송을 시작하세요.\n(쓰기 직후에는 다운로드 모드 상태일 수 있어 HELLO가 시간 초과될 수 있습니다.)",
+        "flash_auto_reset": "자동 리셋 시도: {result}",
+        "hello_failed_title": "ESP32가 응답하지 않습니다",
+        "hello_failed_rst": "ESP32가 HELLO에 응답하지 않았습니다 (재시도 완료).\n\n보드의 RST (EN) 버튼을 눌러 정상 부팅하고 몇 초 기다린 뒤 전송을 다시 시작하세요. UART 쪽 케이블은 뽑은 상태로 유지하세요.",
+        "flash_failed": "쓰기 실패 (종료 코드 {rc}). BOOT를 누른 채 RST를 눌러 다운로드 모드로 들어가 다시 시도하세요.",
+        "esptool_start_failed": "esptool을 시작할 수 없습니다: {e} (pip install esptool 확인)",
+        "esptool_not_bundled": "esptool이 포함되어 있지 않습니다: {e}. 다시 빌드해야 합니다 (app/build_windows.bat).",
+        "esptool_error": "esptool 오류: {e}",
+        "start_missing": "포트, prod.keys, Switch 1 덤프, 23.0.1 폴더, PC_SERVER 폴더를 모두 선택하세요.",
+        "checking": "펌웨어 확인 중…",
+        "precheck_log": "전송 전 확인 중 (폴더 검증만, ESP32/Switch 2에 아무것도 보내지 않음)…",
+        "precheck_ng": "전송 전 확인 실패:\n{msg}",
+        "precheck_failed_label": "확인 실패 (전송 시작 안 함)",
+        "precheck_failed_title": "펌웨어 확인 실패",
+        "precheck_failed_body": "확인에 실패해 전송을 시작할 수 없습니다.\n\n이유: {reason}\n\nESP32/Switch 2에 아무것도 보내지 않았습니다.",
+        "start_confirm_title": "전송 시작 확인",
+        "cancelled_log": "전송을 취소했습니다. ESP32/Switch 2에 아무것도 보내지 않았습니다.",
+        "cancelled_label": "취소했습니다.",
+        "preparing": "전송 준비 중…",
+        "waiting_join": "대기 중: Switch 2에서 \"{nickname}\"을(를) 선택해 참가하세요.",
+        "guide_steps": "1. 이 앱에서 \"전송 시작\"을 누르고 확인 대화상자에서 확인을 클릭\n2. Switch 2 HOME 메뉴에서 \"{carrier}\" 아이콘을 선택하고 + 버튼을 누르기 (게임은 시작하지 않음)\n3. \"소프트웨어 업데이트\" -> \"가까운 사람과 버전 맞추기\" 선택\n4. 그룹 \"{nickname}\"을(를) 선택해 참가\n5. 업데이트 확인이 나타나면 Switch 2에서 승인\n6. 전송 중에는 USB 케이블과 전원을 뽑지 않기 (Switch 2는 오프라인 유지)",
+        "guide_status_idle": "전송 시작을 누르면 Switch 2에서의 조작 순서가 여기에 표시됩니다.",
+        "guide_status_waiting": "● 대기 중 — 아래 순서대로 Switch 2에서 그룹에 참가하세요.",
+        "guide_status_joined": "● Switch 2가 그룹에 참가했습니다 — 업데이트 확인을 본체에서 승인하세요.",
+        "guide_status_transferring": "● 전송 중 — USB 케이블과 전원을 뽑지 마세요.",
+        "guide_status_finalizing": "● 전송 완료 — 본체가 업데이트를 확정 중입니다. 중지하지 말고 기다리세요.",
+        "guide_status_done": "● 전송 완료 — Switch 2 화면을 확인하세요.",
+        "guide_status_stopped": "● 중지했습니다.",
+        "stats_failed": "통계 실패: {e}",
+        "delivery_error": "전송 오류:\n{msg}",
+        "delivery_done": "전송 완료. Switch 2 화면을 확인하세요.",
+        "delivery_finalizing": "전송 100% — 본체 확정 대기 중입니다. 중지하지 마세요…",
+        "delivery_log_file": "전송 로그 파일: {path}",
+        "delivery_log_saved": "전송 로그를 저장했습니다: {path} (도움이 필요하면 이 파일을 보내세요)",
+        "delivery_log_failed": "전송 로그 파일을 만들 수 없습니다 (전송은 계속됩니다): {e}",
+        "stopped": "중지했습니다.",
+        "stop_requested": "중지 요청을 받았습니다…",
+        "confirm_body": "Switch 2 펌웨어 확인 결과\n- 폴더: {fw_dir}\n- 파일 수: {file_count} (메타 {meta_count})\n- 총 크기: {total_mib:.1f} MiB\n- SystemUpdate 버전: 0x{ver:08x}\n- 전송 모드: {mode_line}\n- exFAT: {exfat}\n- SHA-256 검증: OK (전송 파일 일치)\n- 예상 전송 시간: {eta}\n- COM 포트: {port}\n- 닉네임: {nickname}\n- 채널: {channel}\n- 캐리어: {carrier} (title_id {carrier_tid} / version {carrier_app_version} / {carrier_display_version})\n\n- Switch 2는 오프라인으로 유지하세요\n- 전송 중 USB 케이블을 뽑지 마세요\n- 업데이트는 Switch 2 본체에서 승인하세요\n\n[시작 후 Switch 2에서]\n1. 이 앱에서 \"전송 시작\"을 누르고 이 확인 대화상자에서 확인을 클릭\n2. Switch 2 HOME 메뉴에서 \"{carrier}\" 아이콘을 선택하고 + 버튼을 누르기 (게임은 시작하지 않음)\n3. \"소프트웨어 업데이트\" -> \"가까운 사람과 버전 맞추기\" 선택\n4. 그룹 \"{nickname}\"을(를) 선택해 참가\n5. 업데이트 확인이 나타나면 Switch 2에서 승인\n6. 전송 중에는 USB 케이블과 전원을 뽑지 않기\n\n전송을 시작하시겠습니까?\n(취소하면 ESP32/Switch 2에 아무것도 보내지 않습니다.)",
+        "confirm_mode_firmware": "펌웨어 업데이트 (23.0.1 전체)",
+        "eta_range": "{lo:.0f}-{hi:.0f}분",
+        "port_detected": "ESP32-S3 감지 (네이티브 USB): {device}",
+        "port_multiple": "ESP32-S3 보드가 여러 개 발견되었습니다. 사용할 포트를 선택하세요: {names}",
+        "port_not_found": "ESP32-S3를 찾을 수 없습니다. 네이티브 USB USB-C 소켓 (BOOT/IO0 쪽)에 케이블을 꽂고 UART 케이블을 뽑은 뒤 다시 검색하세요.",
+        "port_uart_only": " (UART CH343 {names} 감지됨, 하지만 그쪽은 사용할 수 없습니다.)",
+        "deps_missing_frozen": "필요한 라이브러리가 없습니다: {pkgs}\n\nexe에 포함되어야 할 라이브러리를 찾을 수 없습니다. exe를 다시 빌드하세요 (app/build_windows.bat).",
+        "deps_missing_dev": "필요한 라이브러리가 없습니다: {pkgs}\n\n이 앱을 실행하는 Python에 설치하세요. PowerShell에서 실행한 뒤 재시작하세요:\n\n    \"{exe}\" -m pip install {pkgs_space}\n\n다른 Python에 설치해도 도움이 되지 않습니다.",
+        "pc_server_not_found": "PC_SERVER 폴더를 찾을 수 없습니다: {path}\nAIO 패키지 안의 PC_SERVER 폴더를 선택하세요.",
+        "pc_server_incomplete": "PC_SERVER 폴더가 불완전합니다.\n선택한 폴더: {path}\n없는 파일: {missing}\n\nAIO 폴더가 아닌 PC_SERVER 폴더 자체를 선택하세요 (예: ...\\AIO_nx2-local-updater_1.0.1\\PC_SERVER).",
+        "pc_server_nested_hint": "\n\n이 폴더가 맞는 것 같습니다: {path}",
+        "pc_module_failed": "PC_SERVER 모듈 {name}.py을(를) 불러올 수 없습니다 ({e}).\nPC_SERVER 폴더 선택을 확인하세요 (AIO 폴더가 아닌 PC_SERVER 폴더 자체, 예: ...\\AIO_nx2-local-updater_1.0.1\\PC_SERVER).",
+        "module_not_found": "모듈을 찾을 수 없습니다: {e}\n의존성을 설치하고 재시작하세요:\n    \"{exe}\" -m pip install pyserial cryptography",
+        "file_not_found": "파일을 찾을 수 없습니다: {path}\n선택한 경로를 확인하세요.",
+        "access_denied": "접근할 수 없습니다: {path}\n파일이 다른 곳에서 열려 있지 않고 읽을 수 있는지 확인하세요.",
+        "esptool_run": "esptool 실행 중: {args}",
+        "exfat_yes": "예",
+        "exfat_no": "아니요",
+    },
 }
 
 
@@ -872,7 +1006,8 @@ def _windows_ui_langid():
 def system_language_info(langid=None, locale_name=None):
     """(description, detected) for the OS language, ignoring saved.
 
-    detected is "ja"/"es"/"zh"/"pt" for those systems, else "en".  The
+    detected is "ja"/"es"/"zh"/"pt"/"ko" for those systems, else
+    "en".  The
     description is for the --debug log line (e.g. "ja-JP LANGID
     0x0411"), so a wrong-language start can be diagnosed from the
     log alone.
@@ -885,7 +1020,7 @@ def system_language_info(langid=None, locale_name=None):
     if langid is not None:
         primary = langid & 0x3FF
         detected = {0x11: "ja", 0x0A: "es", 0x04: "zh",
-                    0x16: "pt"}.get(
+                    0x16: "pt", 0x12: "ko"}.get(
             primary, "en")
         return f"Windows LANGID 0x{langid:04x} -> {detected}", detected
     if locale_name is None:
@@ -902,17 +1037,19 @@ def system_language_info(langid=None, locale_name=None):
         detected = "zh"
     elif name.startswith(("pt", "portuguese")):
         detected = "pt"
+    elif name.startswith(("ko", "korean")):
+        detected = "ko"
     else:
         detected = "en"
     return f"locale {locale_name or '(none)'} -> {detected}", detected
 
 
 def detect_language(saved=None, langid=None, locale_name=None) -> str:
-    """Saved choice wins; else system ja/es/zh/pt, else en.
+    """Saved choice wins; else system ja/es/zh/pt/ko, else en.
 
     langid/locale_name are injectable for tests. Primary language
     ids: 0x11 Japanese, 0x0A Spanish, 0x04 Chinese,
-    0x16 Portuguese.
+    0x16 Portuguese, 0x12 Korean.
     """
     if saved in LANGUAGES:
         return saved

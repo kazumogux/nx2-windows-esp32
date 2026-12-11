@@ -53,6 +53,7 @@ def test_detect_language_saved_wins():
     assert detect_language(saved="es", langid=0x0409) == "es"
     assert detect_language(saved="zh", langid=0x0409) == "zh"
     assert detect_language(saved="pt", langid=0x0409) == "pt"
+    assert detect_language(saved="ko", langid=0x0409) == "ko"
 
 
 def test_detect_language_windows_langid():
@@ -65,6 +66,7 @@ def test_detect_language_windows_langid():
     assert detect_language(langid=0x0404) == "zh"  # zh-TW
     assert detect_language(langid=0x0416) == "pt"  # pt-BR
     assert detect_language(langid=0x0816) == "pt"  # pt-PT
+    assert detect_language(langid=0x0412) == "ko"  # ko-KR
 
 
 def test_detect_language_locale_fallback():
@@ -76,11 +78,14 @@ def test_detect_language_locale_fallback():
     assert detect_language(langid=None, locale_name="pt_BR") == "pt"
     assert detect_language(
         langid=None, locale_name="Portuguese_Brazil") == "pt"
+    assert detect_language(langid=None, locale_name="ko_KR") == "ko"
+    assert detect_language(
+        langid=None, locale_name="Korean_Korea") == "ko"
 
 
 def test_string_tables_complete():
     import string
-    langs = ("ja", "en", "es", "zh", "pt")
+    langs = ("ja", "en", "es", "zh", "pt", "ko")
     assert LANGUAGES == langs
     assert set(STRINGS) == set(langs)
     for lang in langs:
@@ -121,6 +126,19 @@ def test_confirm_dialog_portuguese():
     assert "Iniciar o envio?" in text
     assert tr("pt", "flash") == "Gravar no ESP32"
     assert tr("pt", "menu_language") == "Idioma"
+
+
+def test_confirm_dialog_korean():
+    values = {"nx2_fw_dir": r"D:\fw", "port": "COM10",
+              "nickname": "PCUpdater", "channel": "1"}
+    summary = {"file_count": 299, "meta_count": 150,
+               "total_bytes": int(771.5 * 1024 * 1024),
+               "sysupdate_version": 0x5C01753C, "has_exfat": True}
+    text = format_start_confirm(values, summary, "ko")
+    assert "exFAT: 예" in text
+    assert "전송을 시작하시겠습니까?" in text
+    assert tr("ko", "flash") == "ESP32에 쓰기"
+    assert tr("ko", "menu_language") == "언어"
 
 
 
@@ -187,6 +205,7 @@ def test_no_hardcoded_japanese_ui_strings():
                 encoding="utf-8").splitlines():
             if re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", line):
                 assert ("日本語" in line or "中文" in line
+                        or "한국어" in line
                         or line.strip().startswith("#")), \
                     f"{name}: {line}"
 
@@ -202,7 +221,7 @@ def test_startup_diagnostics_not_in_gui_log():
     assert 'self.t("icon_status"' not in src
     assert "self.log(self.port_note" not in src
     assert '"--debug" in sys.argv' in src
-    for lang in ("ja", "en", "es", "zh", "pt"):
+    for lang in ("ja", "en", "es", "zh", "pt", "ko"):
         assert "lang_startup" not in STRINGS[lang]
         assert "icon_status" not in STRINGS[lang]
 
@@ -227,7 +246,7 @@ def test_write_debug_log_only_when_enabled(tmp_path=None):
 def test_font_candidates_per_language():
     from main import font_family_for, log_font_for
     fams = ["Segoe UI", "Yu Gothic UI", "Microsoft YaHei UI",
-            "Consolas"]
+            "Malgun Gothic", "Consolas"]
     assert font_family_for("ja", fams) == "Yu Gothic UI"
     assert font_family_for("en", fams) == "Segoe UI"
     assert font_family_for("es", fams) == "Segoe UI"
@@ -236,6 +255,8 @@ def test_font_candidates_per_language():
     assert log_font_for("zh", fams)[0] == "Microsoft YaHei UI"
     assert log_font_for("es", fams)[0] == "Consolas"
     assert log_font_for("pt", fams)[0] == "Consolas"
+    assert font_family_for("ko", fams) == "Malgun Gothic"
+    assert log_font_for("ko", fams)[0] == "Malgun Gothic"
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
