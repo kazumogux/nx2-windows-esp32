@@ -734,7 +734,7 @@ STRINGS = {
         "carrier_app_version": "versão",
         "carrier_display_version": "Versão exibida",
         "carrier_note_confirmed": "Predefinição conhecida (valores do config.ini de relatos de sucesso do NX2). O MK8D usa a versão 0 / 3.0.4 comprovada na rota pelo PC.",
-        "carrier_note_unconfirmed": "O title_id é conhecido (fonte: {source}), mas a versão/versão exibida não estão confirmadas para o NX2. Valores de exemplo já estão preenchidos; edite manualmente se necessário.",
+        "carrier_note_unconfirmed": "O ID do Título é conhecido (fonte: {source}), mas a versão/versão de exibição não foram confirmadas para o NX2. Valores de exemplo são preenchidos previamente; edite manualmente, se necessário.",
         "carrier_note_custom": "Digite title_id / versão / versão exibida manualmente (ex.: 0x0100152000022000 / 0x40000 / 4.0.1).",
         "carrier_invalid_title": "Configurações do transportador inválidas",
         "carrier_invalid": "Verifique as configurações do transportador:\n{msg}",
