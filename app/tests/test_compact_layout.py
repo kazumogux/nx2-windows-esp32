@@ -24,8 +24,9 @@ def test_compact_log_and_guide_toggle():
 
 
 def test_compact_fonts():
-    assert "font = (family, 10)" in SRC
-    assert "(family, 17" in SRC
+    # Base sizes unchanged; display zoom scales them via _fs().
+    assert "font = (family, self._fs(10))" in SRC
+    assert "(family, self._fs(17)" in SRC
 
 
 if __name__ == "__main__":

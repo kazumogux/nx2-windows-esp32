@@ -510,13 +510,13 @@ def detect_delivery_phase(line: str, current: str) -> str:
     return current
 
 
-def relabel_first_cascade(menu, label) -> bool:
-    """Relabel the first cascade entry of a menu; return success.
+def relabel_cascade_at(menu, cascade_index, label) -> bool:
+    """Relabel the cascade_index-th cascade entry; return success.
 
     A menubar created with the default tearoff=1 has a tearoff entry
     at index 0, which does not accept -label (TclError: unknown
-    option "-label").  Find the cascade by entry type instead of
-    assuming index 0, and never raise.
+    option "-label").  Find cascades by entry type instead of
+    assuming fixed indices, and never raise.
     """
     try:
         end = menu.index("end")
@@ -524,15 +524,51 @@ def relabel_first_cascade(menu, label) -> bool:
         return False
     if end is None:
         return False
+    seen = 0
     for i in range(end + 1):
         try:
             if menu.type(i) != "cascade":
                 continue
-            menu.entryconfig(i, label=label)
-            return True
+            if seen == cascade_index:
+                menu.entryconfig(i, label=label)
+                return True
+            seen += 1
         except Exception:
             continue
     return False
+
+
+def relabel_first_cascade(menu, label) -> bool:
+    return relabel_cascade_at(menu, 0, label)
+
+
+# Display zoom (View menu / Ctrl+plus / Ctrl+minus / Ctrl+0).
+# Independent of the DPI "tk scaling" factor: that one matches the
+# display DPI once at startup, this one scales font/padding sizes
+# on top of it at the user's request.
+UI_SCALES = (1.0, 1.25, 1.5, 2.0)
+
+
+def normalize_ui_scale(value) -> float:
+    """Nearest supported zoom factor; 1.0 for junk/missing."""
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return 1.0
+    nearest = min(UI_SCALES, key=lambda s: abs(s - value))
+    return nearest if abs(nearest - value) < 0.01 else 1.0
+
+
+def scaled_font_size(base, scale) -> int:
+    return max(1, round(base * normalize_ui_scale(scale)))
+
+
+def next_ui_scale(current, step) -> float:
+    """Zoom one step up (+1) / down (-1), clamped to UI_SCALES."""
+    idx = UI_SCALES.index(normalize_ui_scale(current))
+    idx = min(len(UI_SCALES) - 1, max(0, idx + (1 if step > 0
+                                                else -1)))
+    return UI_SCALES[idx]
 
 
 def firmware_bins_dir() -> Path:
@@ -611,11 +647,11 @@ def font_family_for(lang: str, families=None) -> str:
                         families)
 
 
-def log_font_for(lang: str, families=None):
+def log_font_for(lang: str, families=None, scale=1.0):
     family = _pick_family(
         _LOG_FONT_CANDIDATES.get(lang, _LOG_FONT_CANDIDATES["en"]),
         families)
-    return (family, 10)
+    return (family, scaled_font_size(10, scale))
 
 
 class WorkflowState:
@@ -691,6 +727,9 @@ class App(tk.Tk):
         self._i18n_widgets = []  # (widget, string key)
         self._wrap_labels = []  # (label, horizontal reserve px)
         self._busy = False
+        self._ui_scale = 1.0  # replaced after settings load
+        self._max_menu_label = None
+        self._pre_max_geometry = None
         self.lang = "en"  # replaced after settings load
         self.log_queue: queue.Queue = queue.Queue()
         self.worker: threading.Thread | None = None
@@ -738,6 +777,7 @@ class App(tk.Tk):
             normalize_mode(self.vars["mode"].get()))
         self.lang = detect_language(saved=saved_lang)
         self._saved_lang = saved_lang
+        self._fit_window_to_scale()
         self._system_lang_desc = system_language_info()[0]
         self._setup_style()
         self._build_ui()
@@ -849,6 +889,7 @@ class App(tk.Tk):
             write_debug_log(
                 f"settings migrated {source} -> {SETTINGS_PATH}",
                 getattr(self, "debug", False))
+        self._ui_scale = normalize_ui_scale(data.get("ui_scale"))
         lang = data.get("language")
         return lang if lang in LANGUAGES else None
 
@@ -861,6 +902,7 @@ class App(tk.Tk):
             self._save_after_id = None
         data = {k: v.get() for k, v in self.vars.items()}
         data["language"] = self.lang
+        data["ui_scale"] = self._ui_scale
         saved = save_settings_data(data)
         if saved is None:
             write_debug_log("settings save FAILED (all candidates)",
@@ -884,6 +926,146 @@ class App(tk.Tk):
         self._close_delivery_log()
         self.destroy()
 
+    # ---------- display zoom / maximize ----------
+    def _fs(self, base) -> int:
+        """Font size at the current display zoom."""
+        return scaled_font_size(base, self._ui_scale)
+
+    def _sp(self, px) -> int:
+        """Padding/size in px at the current display zoom."""
+        return max(1, round(px * self._ui_scale))
+
+    def _fit_window_to_scale(self):
+        """minsize + initial geometry for the current zoom.
+
+        Capped to the screen so 150%/200% on a small display
+        still fits (the content area scrolls as a fallback).
+        """
+        sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+        scale = self._ui_scale
+        self.minsize(min(round(760 * scale), max(760, sw - 40)),
+                     min(round(540 * scale), max(540, sh - 90)))
+        self.geometry(
+            f"{min(round(940 * scale), max(760, sw - 40))}x"
+            f"{min(round(880 * scale), max(560, sh - 90))}")
+
+    def _apply_ui_scale(self, scale, save=True):
+        scale = normalize_ui_scale(scale)
+        old = self._ui_scale
+        self._ui_scale = scale
+        if hasattr(self, "_scale_var"):
+            self._scale_var.set(scale)
+        self._setup_style()
+        if hasattr(self, "log_text"):
+            self.log_text.config(
+                font=log_font_for(self.lang,
+                                  tkfont.families(self), scale))
+        if hasattr(self, "_menubar"):
+            self._style_menus()
+        if hasattr(self, "note_text"):
+            self._render_note()
+        # Grow/shrink the window with the zoom (unless maximized)
+        # so bigger text is not squeezed into the same box.
+        if scale != old and not self._is_maximized():
+            try:
+                sw = self.winfo_screenwidth()
+                sh = self.winfo_screenheight()
+                w = min(round(self.winfo_width() * scale / old),
+                        max(760, sw - 40))
+                h = min(round(self.winfo_height() * scale / old),
+                        max(560, sh - 90))
+                self.minsize(
+                    min(round(760 * scale), max(760, sw - 40)),
+                    min(round(540 * scale), max(540, sh - 90)))
+                self.geometry(f"{w}x{h}")
+            except Exception:
+                pass
+        self.after_idle(self._update_wraplengths)
+        self.after_idle(self._fit_note_height)
+        if save:
+            self._save_settings()
+
+    def _zoom_step(self, step):
+        self._apply_ui_scale(next_ui_scale(self._ui_scale, step))
+        return "break"
+
+    def _is_maximized(self) -> bool:
+        if getattr(self, "_pre_max_geometry", None):
+            return True
+        try:
+            if self.state() == "zoomed":
+                return True
+        except Exception:
+            pass
+        for attr in ("-zoomed", "-fullscreen"):
+            try:
+                if self.attributes(attr):
+                    return True
+            except Exception:
+                pass
+        return False
+
+    def _toggle_maximize(self, _event=None):
+        """Maximize/restore toggle (View menu, F11)."""
+        if self._is_maximized():
+            try:
+                self.state("normal")
+            except Exception:
+                pass
+            for attr in ("-zoomed", "-fullscreen"):
+                try:
+                    self.attributes(attr, False)
+                except Exception:
+                    pass
+            if self._pre_max_geometry:
+                # Geometry fallback was used; restore by hand.
+                self.geometry(self._pre_max_geometry)
+                self._pre_max_geometry = None
+        elif sys.platform == "win32":
+            self.state("zoomed")  # Windows maximize
+        else:
+            # X11/macOS: -zoomed needs a window manager; without
+            # one it silently does nothing, so fall back to
+            # filling the screen and remember the old geometry.
+            zoomed = False
+            try:
+                self.attributes("-zoomed", True)
+                zoomed = bool(self.attributes("-zoomed"))
+            except Exception:
+                pass
+            if not zoomed:
+                self._pre_max_geometry = self.geometry()
+                sw = self.winfo_screenwidth()
+                sh = self.winfo_screenheight()
+                self.geometry(f"{sw}x{sh}+0+0")
+        self.after_idle(self._sync_maximize_menu)
+        return "break"
+
+    def _sync_maximize_menu(self):
+        if not hasattr(self, "_view_menu"):
+            return
+        label = self.t("menu_restore" if self._is_maximized()
+                       else "menu_maximize")
+        if label == self._max_menu_label:
+            return
+        self._max_menu_label = label
+        try:
+            self._view_menu.entryconfig(0, label=label)
+        except Exception:
+            pass
+
+    def _style_menus(self):
+        menu_font = (self._font_family, self._fs(10))
+        for menu in (self._menubar, self._lang_menu,
+                     getattr(self, "_view_menu", None),
+                     getattr(self, "_zoom_menu", None)):
+            if menu is None:
+                continue
+            try:
+                menu.config(font=menu_font)
+            except Exception:
+                pass
+
     # ---------- style / language / gating ----------
     def _setup_style(self):
         """Windows 11-ish look within tkinter/ttk limits.
@@ -905,7 +1087,7 @@ class App(tk.Tk):
         family = font_family_for(self.lang,
                                  tkfont.families(self))
         self._font_family = family
-        font = (family, 10)
+        font = (family, self._fs(10))
         style.configure(".", font=font, background=bg,
                         foreground=text)
         style.configure("TFrame", background=bg)
@@ -913,20 +1095,20 @@ class App(tk.Tk):
                         bordercolor=border, relief="solid",
                         borderwidth=1)
         style.configure("Card.TLabelframe.Label", background=card,
-                        font=(family, 10, "bold"))
+                        font=(family, self._fs(10), "bold"))
         style.configure("Card.TFrame", background=card)
         style.configure("Card.TLabel", background=card)
         style.configure("Muted.TLabel", background=card,
-                        foreground=muted, font=(family, 9))
+                        foreground=muted, font=(family, self._fs(9)))
         style.configure("Notice.TLabel", background=card,
-                        foreground=accent, font=(family, 9, "bold"))
+                        foreground=accent, font=(family, self._fs(9), "bold"))
         style.configure("Title.TLabel", background=bg,
-                        font=(family, 17, "bold"))
+                        font=(family, self._fs(17), "bold"))
         style.configure("Subtitle.TLabel", background=bg,
-                        foreground=muted, font=(family, 10))
+                        foreground=muted, font=(family, self._fs(10)))
         style.configure("Step.TLabel", background=bg,
-                        foreground=muted, font=(family, 10, "bold"))
-        style.configure("TButton", padding=(10, 4),
+                        foreground=muted, font=(family, self._fs(10), "bold"))
+        style.configure("TButton", padding=(self._sp(10), self._sp(4)),
                         background="#fbfbfb", bordercolor=border)
         style.map("TButton",
                   background=[("active", "#f0f0f0"),
@@ -934,7 +1116,7 @@ class App(tk.Tk):
                   foreground=[("disabled", "#a0a0a0")])
         style.configure("Accent.TButton", background=accent,
                         foreground="#ffffff", bordercolor=accent,
-                        font=(family, 10, "bold"))
+                        font=(family, self._fs(10), "bold"))
         # Disabled first: clam on Windows otherwise keeps the
         # accent-blue background for a disabled accent button.
         style.map("Accent.TButton",
@@ -948,20 +1130,30 @@ class App(tk.Tk):
         style.configure("AccentDisabled.TButton",
                         background="#e5e5e5", foreground="#a0a0a0",
                         bordercolor=border,
-                        font=(family, 10, "bold"))
+                        font=(family, self._fs(10), "bold"))
         style.map("AccentDisabled.TButton",
                   background=[("disabled", "#e5e5e5"),
                               ("active", "#e5e5e5")],
                   foreground=[("disabled", "#a0a0a0")])
         style.configure("TEntry", font=font,
                         fieldbackground="#ffffff",
-                        bordercolor=border, padding=3)
+                        bordercolor=border, padding=self._sp(3))
         style.configure("TCombobox", font=font,
                         fieldbackground="#ffffff",
-                        bordercolor=border, padding=3)
+                        bordercolor=border, padding=self._sp(3))
         style.configure("Horizontal.TProgressbar",
                         background=accent, troughcolor="#e6e6e6",
-                        bordercolor=border)
+                        bordercolor=border,
+                        thickness=self._sp(14))
+        style.configure("TScrollbar", arrowsize=self._sp(14),
+                        width=self._sp(14))
+        for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont",
+                     "TkHeadingFont"):
+            try:
+                tkfont.nametofont(name).configure(
+                    family=family, size=self._fs(10))
+            except Exception:
+                pass
         self._colors = {"card": card, "text": text,
                         "ok": "#107c10", "ng": "#b26a00"}
 
@@ -978,11 +1170,13 @@ class App(tk.Tk):
         if width <= 1:
             return
         for label, reserve in self._wrap_labels:
-            label.config(wraplength=max(200, width - reserve))
+            label.config(wraplength=max(
+                200, width - round(reserve * self._ui_scale)))
 
     def _on_window_configure(self, event):
         if event.widget is self:
             self._update_wraplengths(event.width)
+            self._sync_maximize_menu()
 
     def _apply_language(self, lang, save=True):
         self.lang = lang
@@ -991,14 +1185,10 @@ class App(tk.Tk):
         self._setup_style()
         if hasattr(self, "log_text"):
             self.log_text.config(
-                font=log_font_for(lang, tkfont.families(self)))
+                font=log_font_for(lang, tkfont.families(self),
+                                  self._ui_scale))
         if hasattr(self, "_menubar"):
-            menu_font = (self._font_family, 10)
-            for menu in (self._menubar, self._lang_menu):
-                try:
-                    menu.config(font=menu_font)
-                except Exception:
-                    pass
+            self._style_menus()
         for widget, key in self._i18n_widgets:
             try:
                 widget.config(text=self.t(key))
@@ -1013,7 +1203,17 @@ class App(tk.Tk):
         if hasattr(self, "_lang_menu"):
             relabel_first_cascade(self._menubar,
                                   self.t("menu_language"))
+            relabel_cascade_at(self._menubar, 1,
+                               self.t("menu_view"))
             self._lang_var.set(lang)
+        if hasattr(self, "_view_menu"):
+            try:
+                self._view_menu.entryconfig(
+                    2, label=self.t("menu_zoom"))
+            except Exception:
+                pass
+            self._max_menu_label = None
+            self._sync_maximize_menu()
         self._refresh_gating()
         if save:
             self._save_settings()
@@ -1023,7 +1223,7 @@ class App(tk.Tk):
         text = self.t("note_pc_server")
         w = self.note_text
         w.config(state="normal",
-                 font=(self._font_family, 10, "bold"))
+                 font=(self._font_family, self._fs(10), "bold"))
         w.delete("1.0", "end")
         idx = text.find(AIO_LINK_TEXT)
         if idx < 0:
@@ -1117,7 +1317,36 @@ class App(tk.Tk):
             command=lambda: self._apply_language("ko"))
         self._menubar.add_cascade(label=self.t("menu_language"),
                                   menu=self._lang_menu)
+        # View menu: maximize/restore + display zoom.
+        self._view_menu = tk.Menu(self._menubar, tearoff=0)
+        self._view_menu.add_command(
+            label=self.t("menu_maximize"), accelerator="F11",
+            command=self._toggle_maximize)
+        self._view_menu.add_separator()
+        self._zoom_menu = tk.Menu(self._view_menu, tearoff=0)
+        self._scale_var = tk.DoubleVar(value=self._ui_scale)
+        for scale in UI_SCALES:
+            accel = "Ctrl+0" if scale == 1.0 else ""
+            self._zoom_menu.add_radiobutton(
+                label=f"{round(scale * 100)}%", value=scale,
+                variable=self._scale_var, accelerator=accel,
+                command=lambda s=scale: self._apply_ui_scale(s))
+        self._view_menu.add_cascade(label=self.t("menu_zoom"),
+                                    menu=self._zoom_menu)
+        self._menubar.add_cascade(label=self.t("menu_view"),
+                                  menu=self._view_menu)
         self.config(menu=self._menubar)
+        self._style_menus()
+        self.bind_all("<F11>", self._toggle_maximize)
+        for seq in ("<Control-plus>", "<Control-equal>",
+                    "<Control-KP_Add>"):
+            self.bind_all(seq, lambda _e: self._zoom_step(1))
+        for seq in ("<Control-minus>", "<Control-KP_Subtract>"):
+            self.bind_all(seq, lambda _e: self._zoom_step(-1))
+        for seq in ("<Control-0>", "<Control-KP_0>"):
+            self.bind_all(
+                seq, lambda _e: (self._apply_ui_scale(1.0),
+                                 "break")[1])
 
         # Scrollable content area (canvas + scrollbar + mousewheel)
         # as a fallback for small / heavily scaled displays; the
@@ -1134,10 +1363,18 @@ class App(tk.Tk):
         win = canvas.create_window((0, 0), window=root,
                                    anchor="nw")
         root.columnconfigure(0, weight=1)
+        # Log card row absorbs extra height when the window is
+        # maximized / enlarged, instead of leaving dead space
+        # under the content.
+        root.rowconfigure(6, weight=1)
         self._scroll_canvas = canvas
 
         def _sync_scroll(_event=None):
             canvas.configure(scrollregion=canvas.bbox("all"))
+            height = max(root.winfo_reqheight(),
+                         canvas.winfo_height())
+            if canvas.itemcget(win, "height") != str(height):
+                canvas.itemconfigure(win, height=height)
             canvas.itemconfigure(win, width=canvas.winfo_width())
         root.bind("<Configure>", _sync_scroll)
         canvas.bind("<Configure>", _sync_scroll)
@@ -1214,7 +1451,7 @@ class App(tk.Tk):
         self.note_text = tk.Text(
             files, height=3, wrap="word", borderwidth=0,
             highlightthickness=0, background="#ffffff",
-            foreground="#0b5cad", font=(self._font_family, 10, "bold"),
+            foreground="#0b5cad", font=(self._font_family, self._fs(10), "bold"),
             cursor="arrow", padx=0, pady=0)
         self.note_text.grid(row=4, column=0, columnspan=5,
                             sticky="ew", **pad)
@@ -1311,6 +1548,7 @@ class App(tk.Tk):
 
         # Guidance card: collapsible steps (status always shown).
         guide = card(5, "card_guide")
+        guide.columnconfigure(0, weight=1)
         self.guide_status = ttk.Label(guide, style="Card.TLabel")
         self._wrap_labels.append((self.guide_status, 160))
         self.guide_status.grid(row=0, column=0, columnspan=2,
@@ -1327,11 +1565,15 @@ class App(tk.Tk):
         self._sync_guide_toggle()
 
         # Log card: compact height, still readable / scrollable.
+        # Stretches with the window (root row 6 has weight).
         log_card = card(6, "card_log")
+        log_card.grid_configure(sticky="nsew")
         log_card.rowconfigure(0, weight=1)
+        log_card.columnconfigure(0, weight=1)
         self.log_text = tk.Text(
             log_card, height=6, state="disabled", wrap="word",
-            font=log_font_for(self.lang, tkfont.families(self)),
+            font=log_font_for(self.lang, tkfont.families(self),
+                              self._ui_scale),
             bg="#ffffff", fg="#1b1b1b",
             relief="flat", borderwidth=0)
         self.log_text.grid(row=0, column=0, columnspan=3,
