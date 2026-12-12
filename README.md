@@ -24,6 +24,8 @@ handles the LDN radio part; the Windows app does the rest.
 
 ![App screenshot](docs/screenshots/screenshot-en.png)
 
+**Detailed step-by-step tutorial (English): [docs/tutorial-en.md](docs/tutorial-en.md)**
+
 ## Requirements
 
 You must supply all of the following yourself — **none are bundled**:
