@@ -22,6 +22,8 @@ handles the LDN radio part; the Windows app does the rest.
 > reaching FW 23.0.1, exFAT can be activated via kaiHEN (through
 > Civ7) using the `nx2-exfat-installer` from the AIO package.
 
+![App screenshot](docs/screenshots/screenshot-en.png)
+
 ## Requirements
 
 You must supply all of the following yourself — **none are bundled**:
@@ -168,6 +170,8 @@ Windows PC＋ESP32-S3で、純正Switch 2をFW **23.0.1**へオフライン
 Switch 1本体も不要です（ただし自分のprod.keysとSwitch 1ダンプは
 必要です）。
 
+![アプリ画面](docs/screenshots/screenshot-ja.png)
+
 - 転送は**約30分**かかります。遅いですが完走します。
 - ESP32-S3は**native USB付き・16MB flash**（例：N16R8、検証済み：
   Freenove ESP32-S3 MCN16R8）のボードが必要です。8MB flashの
@@ -266,6 +270,8 @@ encarga de la parte de radio LDN; la aplicación de Windows hace el resto.
 > 23.0.1 con `has_exfat=1`, que siguió con exFAT sin activar. Tras
 > llegar al FW 23.0.1, exFAT puede activarse mediante kaiHEN (a
 > través de Civ7) con el `nx2-exfat-installer` del paquete AIO.
+
+![Captura de pantalla de la aplicación](docs/screenshots/screenshot-es.png)
 
 ### Requisitos
 
@@ -437,6 +443,8 @@ ESP-IDF v6.1.x, copia los tres archivos `.bin` en
 > 仍未激活。到达 FW 23.0.1 后，可通过 kaiHEN（经 Civ7）使用
 > AIO 包中的 `nx2-exfat-installer` 来激活 exFAT。
 
+![应用截图](docs/screenshots/screenshot-zh.png)
+
 ### 要求
 
 以下全部需要你自行准备，**均不包含在内**：
@@ -583,6 +591,8 @@ cuida da parte de rádio LDN; o aplicativo Windows faz o resto.
 > `has_exfat=1` continuou com o exFAT não ativado depois. Após
 > chegar ao FW 23.0.1, o exFAT pode ser ativado via kaiHEN (pelo
 > Civ7) usando o `nx2-exfat-installer` do pacote AIO.
+
+![Captura de tela do aplicativo](docs/screenshots/screenshot-pt.png)
 
 ### Requisitos
 
@@ -743,6 +753,8 @@ ESP32-S3가 LDN 무선 부분을 담당하고, 나머지는 Windows 앱이
 > 업데이트한 본체도 이후 exFAT가 비활성 상태였습니다. FW 23.0.1에
 > 도달한 후에는 kaiHEN(Civ7 경유)에서 AIO 패키지의
 > `nx2-exfat-installer`를 사용해 활성화할 수 있습니다.
+
+![앱 화면](docs/screenshots/screenshot-ko.png)
 
 ### 요구 사항
 
