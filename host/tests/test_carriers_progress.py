@@ -50,7 +50,8 @@ def _fake_modules(calls):
                     size=entry.stat().st_size,
                     sha256=cid + bytes(16))
         meta = types.SimpleNamespace(
-            version=0x5C01753C, title_id=0x0100000000000816)
+            version=0x5C01753C, title_id=0x0100000000000816) \
+            if files else None
         return types.SimpleNamespace(
             files_by_id=files, metas_by_key={(1, 2, 3): meta},
             sysupdate_meta=meta, has_exfat=True)
@@ -103,6 +104,31 @@ def test_no_progress_keeps_verified_load():
         calls = []
         load_and_validate_catalog(_fake_modules(calls), Path(td))
         assert calls == [True]  # CLI default unchanged
+
+
+def test_parent_folder_resolves_to_subfolder():
+    # Vegeto/Narciso pattern: selected folder wraps the real one.
+    with tempfile.TemporaryDirectory() as td:
+        inner = Path(td) / "Firmware.23.0.1" / "23.0.1"
+        inner.mkdir(parents=True)
+        _write_nca(inner, b"D" * 2000)
+        for progress in (None, lambda *a: None):
+            catalog, summary = load_and_validate_catalog(
+                _fake_modules([]), Path(td) / "Firmware.23.0.1",
+                progress=progress)
+            assert summary["fw_dir"] == str(inner)
+            assert summary["file_count"] == 1
+
+
+def test_empty_folder_still_rejected_with_hint():
+    with tempfile.TemporaryDirectory() as td:
+        try:
+            load_and_validate_catalog(_fake_modules([]), Path(td))
+        except ValueError as e:
+            assert "no SystemUpdate meta" in str(e)
+            assert ".nca" in str(e)
+        else:
+            raise AssertionError("empty folder accepted")
 
 
 if __name__ == "__main__":

@@ -165,6 +165,55 @@ def _apply_digests(catalog, digests: dict) -> bool:
     return True
 
 
+def _has_nca_files(folder: Path) -> bool:
+    try:
+        return any(p.is_file() and p.name.lower().endswith(".nca")
+                   for p in folder.iterdir())
+    except OSError:
+        return False
+
+
+def resolve_fw_dir(modules, fw_dir: Path) -> Path:
+    """Accept a parent folder wrapping the real firmware folder.
+
+    Users repeatedly selected one level too high (e.g. an extracted
+    ``Firmware.23.0.1`` folder whose .nca files sit in a subfolder)
+    and hit "no SystemUpdate meta found". If the selected folder
+    has no .nca files directly, probe subfolders up to 3 levels
+    deep (unverified load, meta check only) and use the first one
+    that actually contains a SystemUpdate meta.
+    """
+    if _has_nca_files(fw_dir):
+        return fw_dir
+    candidates = []
+    frontier = [fw_dir]
+    for _depth in range(3):
+        nxt = []
+        for folder in frontier:
+            try:
+                subdirs = sorted(p for p in folder.iterdir()
+                                 if p.is_dir())
+            except OSError:
+                continue
+            nxt.extend(subdirs)
+            candidates.extend(p for p in subdirs
+                              if _has_nca_files(p))
+        frontier = nxt
+        if len(candidates) >= 50:
+            break
+    for cand in candidates[:50]:
+        try:
+            probe = modules.pc_server.load_firmware_catalog(
+                cand, verify_sha256=False)
+        except Exception:
+            continue
+        if probe.sysupdate_meta is not None and probe.files_by_id:
+            LOG.info("firmware folder resolved to subfolder: %s "
+                     "(selected: %s)", cand, fw_dir)
+            return cand
+    return fw_dir
+
+
 def load_and_validate_catalog(modules, fw_dir: Path, progress=None):
     """Load + SHA-256-verify the user-supplied firmware folder.
 
@@ -174,9 +223,14 @@ def load_and_validate_catalog(modules, fw_dir: Path, progress=None):
     are hashed here (with byte/file progress), and the real
     digests are filled in; if that cannot be done safely, fall
     back to the verified load.
+
+    A parent folder wrapping the real firmware folder is resolved
+    to the subfolder containing the .nca files (resolve_fw_dir);
+    the resolved path is reported as summary["fw_dir"].
     """
     if not fw_dir.is_dir():
         raise ValueError(f"Switch 2 firmware directory not found: {fw_dir}")
+    fw_dir = resolve_fw_dir(modules, fw_dir)
     if progress is None:
         catalog = modules.pc_server.load_firmware_catalog(
             fw_dir, verify_sha256=True)
@@ -193,10 +247,16 @@ def load_and_validate_catalog(modules, fw_dir: Path, progress=None):
                 catalog = modules.pc_server.load_firmware_catalog(
                     fw_dir, verify_sha256=True)
     if catalog.sysupdate_meta is None:
-        raise ValueError(f"no SystemUpdate meta found in {fw_dir}")
+        raise ValueError(
+            f"no SystemUpdate meta found in {fw_dir} "
+            "(select the folder that directly contains the .nca "
+            "files of the complete firmware, about 299 files / "
+            "~770 MB for 23.0.1)")
     if not catalog.files_by_id:
         raise ValueError(f"no firmware NCAs found in {fw_dir}")
-    return catalog, summarize_catalog(catalog)
+    summary = summarize_catalog(catalog)
+    summary["fw_dir"] = str(fw_dir)
+    return catalog, summary
 
 
 def log_catalog_plan(summary: dict, fw_dir: Path) -> None:
