@@ -162,7 +162,10 @@ never your `prod.keys` or firmware files.
   online would move past 23.0.1.
 - exFAT (microSD Express) activation is a separate step via
   kaiHEN through Civ7, using the `nx2-exfat-installer` from the
-  AIO package. Until then, use a FAT32-formatted microSD card;
+  AIO package.
+  The sister tool [CivSetupWizard - ESP32](https://github.com/kazumogux/civsetupwizard-esp32)
+  (Windows GUI wizard using the same ESP32-S3) guides you
+  through the kaiHEN setup and exFAT activation. Until then, use a FAT32-formatted microSD card;
   do not FAT32-format a microSD Express card.
 - Success reports are welcome as replies to the announcement
   posts — they help other users. Please include your starting

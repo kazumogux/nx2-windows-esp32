@@ -21,6 +21,9 @@ handles the LDN radio part; the Windows app does the rest.
 > `has_exfat=1` still had exFAT unactivated afterwards. After
 > reaching FW 23.0.1, exFAT can be activated via kaiHEN (through
 > Civ7) using the `nx2-exfat-installer` from the AIO package.
+> For the kaiHEN setup and exFAT activation after reaching
+> 23.0.1, see the sister tool [CivSetupWizard - ESP32](https://github.com/kazumogux/civsetupwizard-esp32)
+> (Windows GUI wizard using the same ESP32-S3).
 
 ![App screenshot](docs/screenshots/screenshot-en.png)
 
@@ -192,6 +195,9 @@ Switch 1本体も不要です（ただし自分のprod.keysとSwitch 1ダンプ�
 > exFAT未有効化のままでした）。FW 23.0.1到達後は、kaiHEN
 > （Civ7経由）でAIOパッケージの`nx2-exfat-installer`を使って
 > 有効化できます。
+> 23.0.1到達後のkaiHEN導入とexFAT有効化には、姉妹ツールの
+> [CivSetupWizard - ESP32](https://github.com/kazumogux/civsetupwizard-esp32)（同じESP32-S3を使うWindows GUI
+> ウィザード）も使えます。
 - prod.keys・Switch 1ダンプ・Switch 2ファームウェア・AIO NX2
   Local Updater v1.0.1の`PC_SERVER`フォルダは同梱されません。
   各自用意してアプリで指定してください。
@@ -272,6 +278,10 @@ encarga de la parte de radio LDN; la aplicación de Windows hace el resto.
 > 23.0.1 con `has_exfat=1`, que siguió con exFAT sin activar. Tras
 > llegar al FW 23.0.1, exFAT puede activarse mediante kaiHEN (a
 > través de Civ7) con el `nx2-exfat-installer` del paquete AIO.
+> Para la instalación de kaiHEN y la activación de exFAT tras
+> llegar a 23.0.1, consulta la herramienta hermana
+> [CivSetupWizard - ESP32](https://github.com/kazumogux/civsetupwizard-esp32) (asistente GUI para Windows
+> que usa el mismo ESP32-S3).
 
 ![Captura de pantalla de la aplicación](docs/screenshots/screenshot-es.png)
 
@@ -444,6 +454,9 @@ ESP-IDF v6.1.x, copia los tres archivos `.bin` en
 > `has_exfat=1` 从 22.5.0 更新到 23.0.1 的主机，更新后 exFAT
 > 仍未激活。到达 FW 23.0.1 后，可通过 kaiHEN（经 Civ7）使用
 > AIO 包中的 `nx2-exfat-installer` 来激活 exFAT。
+> 到达 23.0.1 后进行 kaiHEN 设置和 exFAT 激活时，也可以使用
+> 姊妹工具 [CivSetupWizard - ESP32](https://github.com/kazumogux/civsetupwizard-esp32)（使用同一 ESP32-S3
+> 的 Windows GUI 向导）。
 
 ![应用截图](docs/screenshots/screenshot-zh.png)
 
@@ -593,6 +606,9 @@ cuida da parte de rádio LDN; o aplicativo Windows faz o resto.
 > `has_exfat=1` continuou com o exFAT não ativado depois. Após
 > chegar ao FW 23.0.1, o exFAT pode ser ativado via kaiHEN (pelo
 > Civ7) usando o `nx2-exfat-installer` do pacote AIO.
+> Para a instalação do kaiHEN e a ativação do exFAT após chegar
+> ao 23.0.1, veja a ferramenta irmã [CivSetupWizard - ESP32](https://github.com/kazumogux/civsetupwizard-esp32)
+> (assistente GUI para Windows usando o mesmo ESP32-S3).
 
 ![Captura de tela do aplicativo](docs/screenshots/screenshot-pt.png)
 
@@ -755,6 +771,9 @@ ESP32-S3가 LDN 무선 부분을 담당하고, 나머지는 Windows 앱이
 > 업데이트한 본체도 이후 exFAT가 비활성 상태였습니다. FW 23.0.1에
 > 도달한 후에는 kaiHEN(Civ7 경유)에서 AIO 패키지의
 > `nx2-exfat-installer`를 사용해 활성화할 수 있습니다.
+> 23.0.1 도달 후 kaiHEN 설치와 exFAT 활성화에는 자매 도구
+> [CivSetupWizard - ESP32](https://github.com/kazumogux/civsetupwizard-esp32)(같은 ESP32-S3를 사용하는
+> Windows GUI 마법사)도 사용할 수 있습니다.
 
 ![앱 화면](docs/screenshots/screenshot-ko.png)
 
