@@ -50,6 +50,7 @@ jobs:
         with:
           name: firmware_bins
           path: firmware_bins/
+          retention-days: 1
           if-no-files-found: error
 
   windows-exe:
@@ -97,6 +98,7 @@ jobs:
           name: nx2-esp32-updater-exe
           path: app/dist/nx2-esp32-updater.exe
           if-no-files-found: error
+          retention-days: 1
 
   # Post the result to a single private Issue so the build outcome
   # can be read without opening the Actions tab (and so agents
